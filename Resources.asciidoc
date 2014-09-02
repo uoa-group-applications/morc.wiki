@@ -1,5 +1,8 @@
 = Test Resources 
 :toc:
+:toc-placement: preamble
+
+Test Resources are resources used to define a piece of data for a test specification, they are consumed by the specification as part of a test input, response, or form a predicate for an expectation. 
 
 == classpath
 
