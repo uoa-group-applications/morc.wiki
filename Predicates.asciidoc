@@ -1,0 +1,28 @@
+= Predicates
+
+:toc:
+
+Intro, Body, Headers, and Multi Predicates
+
+
+== Using with Groovy template
+
+== XPath
+
+== Regex
+
+== Text Predicate
+
+== XML Predicate
+
+== JSON Predicate
+
+== Headers Predicate
+
+== SOAP Fault Predicate
+
+== Exception Predicate
+
+== HTTP Error Predicate
+
+== Developer Guide
