@@ -28,13 +28,13 @@ We note that the +text+ function is used as both an input resource and an expect
 .expectedResponseBody(xml("<foo>baz</foo>"))
 ...
 
-and similarly with support from the Jackson comparison library:
+and similarly with JSON support from the Jackson library:
 [source,java]
 ...
 .expectedResponseBody(json("{ \"foo\":\"baz\""))
 ...
 
-The advantage of such approach is that variations in the presentation of responses doesn't affect the success of a test. Expectations are evaluated according to http://camel.apache.org/predicate.html[Camel Predicates], and further details are described on the link:Predicates[Predicates] child page.
+The advantage of such approach is that variations in the presentation (whitespace) of responses doesn't affect the success of a test. Expectations are evaluated according to http://camel.apache.org/predicate.html[Camel Predicates], and further details are described on the link:Predicates[Predicates] child page.
 
 
 todo:
