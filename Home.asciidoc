@@ -21,7 +21,13 @@ asyncTest("Simple Fire and Forget","jms:queue1")
 		.expectedBody(text("TEXT")));
 
 :language:java
-This is now a complete specification that will ensure the asynchronous subscriber behaves as expected.
+This is now a complete specification that will ensure the asynchronous subscriber behaves as expected by subscribing to +queue2+ and validating the resulting message (more on this later).
+
+Synchronous specifications (request/response) allow expectations to be defined as part of the specification declaration. For example, if we have a HTTP service that returns the POST body in capitalised form then we can test this works as expected with the following test:
+[source,java]
+asyncTest("Capitalisation Test","http://localhost:8080/upper")
+	.requestBody(text("test"))
+	.expectedResponseBody(text("TEST"));
 
 +morc+ is more powerful than being used just unit testing, having been successfully used for smoke, load, and integration testing with some minor extensions to the language.
 
