@@ -9,10 +9,11 @@ This framework was borne out of frustration with setting up automated testing of
 
 A typical http://en.wikipedia.org/wiki/Test_case[test case] is usually a sequence of steps carried out in order to validate a set of requirements for a software component; in +morc+ terminology each test is known as a specification, which is made up of a number of parts each made up of a number of expectations; each part can provide a number of resources (steps/inputs) in order to induce the component to behave according to the expectations. Because +morc+ was developed to test remotely deployed services (such as a SOAP service), the simplest specification is defined as a http://en.wikipedia.org/wiki/Messaging_pattern[message pattern], either asynchronous fire-and-forget, or synchronous request-response, a http://camel.apache.org/uris.html[Camel URI] that represents a way of communicating with the target service we wish to test, and a description describing what the specification expects to validate. The most trivial specification we can create using the Java DSL would be something like:
 [source,java]
-asyncTest("Simple Fire and Forget","jms:aqueue");
+asyncTest("Simple Fire and Forget","jms:aqueue")
+	.inputMessage(text("test"));
 
 :language: java
-This is an asynchronous specification (+asyncTest+) that would usually send a message to a JMS destination (+jms:aqueue+), but isn't very useful here because it provides no steps (input resources), and no expectations. The boiler plate code has been excluded but this will run as a JUnit test with the description +Simple Fire and Forget+ and pass successfully accordingly.
+This is an asynchronous specification (+asyncTest+) that would send a single text message +test+ to a JMS destination (+jms:aqueue+). Such a specification isn't very useful as a test because it provides no expectations. The boiler plate code has been excluded but this will run as a JUnit test with the description +Simple Fire and Forget+ and pass successfully accordingly.
 
 +morc+ is more powerful than being used just unit testing, having been successfully used for smoke, load, and integration testing with some minor extensions to the language.
 
