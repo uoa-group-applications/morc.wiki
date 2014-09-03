@@ -24,7 +24,7 @@ This is now a complete specification that will ensure the asynchronous subscribe
 
 Synchronous specifications (request/response) allow expectations to be defined as part of the specification declaration. For example, if we have a HTTP service that returns the POST body in capitalised form then we can test this works as expected with the following test:
 [source,java]
-asyncTest("Capitalisation Test","http://localhost:8080/upper")
+syncTest("Capitalisation Test","http://localhost:8080/upper")
 	.requestBody(text("test"))
 	.expectedResponseBody(text("TEST"));
 
