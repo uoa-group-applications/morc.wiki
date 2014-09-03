@@ -47,7 +47,7 @@ The following links provide more detail on the terms, technologies, and approach
 * link:Resources[Test Resources]
 * link:Processors[Processors]
 * link:Predicates[Predicates]
-* link:Mocks[Mocks]
+* link:ExpectationsMocks[Expectations and Mocks]
 * link:Specifications[Test Specifications]
 * link:Examples[Examples]
 * link:TestTypes[Using +morc+ for other types of testing]
