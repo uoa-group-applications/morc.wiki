@@ -6,9 +6,13 @@ Mock Orchestrated Testing of SOA Artifacts
 This framework was borne out of frustration with setting up automated testing of integration artifacts produced by the mega vendors' integration stacks where we were unable to automatically set up (mock) endpoints to receive messages, ensure they are valid and provide a canned response to let the process continue on its way. This was especially problematic once we started introducing multi-step processes that were invoking other integration artifiacts using a variety of different transports. By using http://camel.apache.org/[Apache Camel] under the hood we were effectively able to to support a http://camel.apache.org/components.html[huge variety of technologies] for receiving and sending messages, although our major focus has been on JMS and (SOAP|REST|XML|JSON over HTTP)-style web-services. Our typical work-flow for testing (on a CI box) is to configure our integration stack to point to local host addresses/ports that +morc+ (and Camel) will use to spin up a subscriber to receive a message, validate and return a canned response.
 
 == Background and Definitions
-The intention here is to establish a vocabulary for the rest of the documentation based on existing testing and software engineering terminology. Links to additional reference documentation will be provided where necessary. 
 
-A typical http://en.wikipedia.org/wiki/Test_case[test case] is usually a sequence of steps carried out in order to validate a set of requirements for a software component. In +morc+ terminology each test is a known as a specification made up of a number of expectations.
+A typical http://en.wikipedia.org/wiki/Test_case[test case] is usually a sequence of steps carried out in order to validate a set of requirements for a software component; in +morc+ terminology each test is known as a specification, which is made up of a number of parts each made up of a number of expectations; each part can provide a number of resources (steps/inputs) in order to induce the component to behave according to the expectations. Because +morc+ was developed to test remotely deployed services (such as a SOAP service), the simplest specification is defined as a http://en.wikipedia.org/wiki/Messaging_pattern[message pattern], either asynchronous fire-and-forget, or synchronous request-response, a http://camel.apache.org/uris.html[Camel URI] that represents a way of communicating with the target service we wish to test, and a description describing what the specification expects to validate. The most trivial specification we can create using the Java DSL would be something like:
+[source,java]
+asyncTest("Simple Fire and Forget","jms:aqueue");
+
+:language: java
+This is an asynchronous specification (+asyncTest+) that would usually send a message to a JMS destination (+jms:aqueue+), but isn't very useful here because it provides no steps (input resources), and no expectations. The boiler plate code has been excluded but this will run as a JUnit test with the description +Simple Fire and Forget+ and pass successfully accordingly.
 
 +morc+ is more powerful than being used just unit testing, having been successfully used for smoke, load, and integration testing with some minor extensions to the language.
 
@@ -28,5 +32,4 @@ The following links provide more detail on the terms, technologies, and approach
 * link:Examples[Examples]
 * link:TestTypes[Using +morc+ for other types of testing]
 * http://camel.apache.org/[Apache Camel]
-
 
