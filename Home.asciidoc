@@ -28,6 +28,12 @@ syncTest("Capitalisation Test","http://localhost:8080/upper")
 	.requestBody(text("test"))
 	.expectedResponseBody(text("TEST"));
 
+todo:
+* expectation predicates (XML, JSON)
+* processors
+* mocks
+* stubs
+
 +morc+ is more powerful than being used just unit testing, having been successfully used for smoke, load, and integration testing with some minor extensions to the language.
 
 == Getting Started
