@@ -6,6 +6,11 @@ Mock Orchestrated Testing of SOA Artifacts
 This framework was borne out of frustration with setting up automated testing of integration artifacts produced by the mega vendors' integration stacks where we were unable to automatically set up (mock) endpoints to receive messages, ensure they are valid and provide a canned response to let the process continue on its way. This was especially problematic once we started introducing multi-step processes that were invoking other integration artifiacts using a variety of different transports. By using http://camel.apache.org/[Apache Camel] under the hood we were effectively able to to support a http://camel.apache.org/components.html[huge variety of technologies] for receiving and sending messages, although our major focus has been on JMS and (SOAP|REST|XML|JSON over HTTP)-style web-services. Our typical work-flow for testing (on a CI box) is to configure our integration stack to point to local host addresses/ports that +morc+ (and Camel) will use to spin up a subscriber to receive a message, validate and return a canned response.
 
 == Background and Definitions
+The intention here is to establish a vocabulary for the rest of the documentation based on existing testing and software engineering terminology. Links to additional reference documentation will be provided where necessary. 
+
+A typical http://en.wikipedia.org/wiki/Test_case[test case] is usually a sequence of steps carried out in order to validate a set of requirements for a software component. In +morc+ terminology each test is a known as a specification made up of a number of expectations.
+
++morc+ is more powerful than being used just unit testing, having been successfully used for smoke, load, and integration testing with some minor extensions to the language.
 
 == Getting Started
 
@@ -21,6 +26,7 @@ The following links provide more detail on the terms, technologies, and approach
 * link:Mocks[Mocks]
 * link:Specifications[Test Specifications]
 * link:Examples[Examples]
+* link:TestTypes[Using +morc+ for other types of testing]
 * http://camel.apache.org/[Apache Camel]
 
 
