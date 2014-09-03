@@ -1,12 +1,6 @@
 = +morc+ 
 Mock Orchestrated Testing of SOA Artifacts
 
-+morc+ provides a fluent Java Builder/DSL that allows developers and testers to construct specifications that dictate how an integration process/artifact under testing is expected to invoke a variety of different endpoints for a given input, where each endpoint has different ordering and message requirements. Given such a specification, the framework will first set up 'mock' endpoints as specified by the endpoint expectations that provide the canned responses before invoking the integration process/artifact to ensure all requirements are met. The requests/responses are compared semantically to the expectation based on the format required; for example, XML is compared using XMLUnit to allow for variations in XML request/response generation.
-
-This framework was borne out of frustration with setting up automated testing of integration artifacts produced by the mega vendors' integration stacks where we were unable to automatically set up (mock) endpoints to receive messages, ensure they are valid and provide a canned response to let the process continue on its way. This was especially problematic once we started introducing multi-step processes that were invoking other integration artifiacts using a variety of different transports. By using http://camel.apache.org/[Apache Camel] under the hood we were effectively able to to support a http://camel.apache.org/components.html[huge variety of technologies] for receiving and sending messages, although our major focus has been on JMS and (SOAP|REST|XML|JSON over HTTP)-style web-services. Our typical work-flow for testing (on a CI box) is to configure our integration stack to point to local host addresses/ports that +morc+ (and Camel) will use to spin up a subscriber to receive a message, validate and return a canned response.
-
-== Background and Definitions
-
 A typical http://en.wikipedia.org/wiki/Test_case[test case] is usually a sequence of steps carried out in order to validate a set of requirements for a software component. In +morc+ terminology each test is known as a specification, which is made up of a number of parts each made up of a number of expectations; each part can provide a number of resources (steps/inputs) in order to induce the component to behave according to the expectations. Because +morc+ was developed to test remotely deployed services (such as a SOAP service), the simplest specification is defined as a http://en.wikipedia.org/wiki/Messaging_pattern[message pattern], either asynchronous fire-and-forget, or synchronous request-response, a http://camel.apache.org/uris.html[Camel URI] that represents a way of communicating with the target service we wish to test, and a description describing what the specification expects to validate. The most trivial specification we can create using the Java DSL would be something like:
 [source,java]
 asyncTest("Simple Fire and Forget","jms:queue1")
@@ -27,6 +21,8 @@ Synchronous specifications (request/response) allow response expectations to be 
 syncTest("Capitalisation Test","http://localhost:8080/upper")
 	.requestBody(text("test"))
 	.expectedResponseBody(text("TEST"));
+
+We note that the +text+ function is used as both an input resource and an expectation -- this shapes how a message is sent, and also how it is validated. The +text+ function validates a message according to the http://docs.oracle.com/javase/7/docs/api/java/lang/String.html#equals(java.lang.Object)[Java +equals+] method, and accordingly dictates the success of the test. We have support for both XML and JSON. 
 
 todo:
 * expectation predicates (XML, JSON)
@@ -51,4 +47,4 @@ The following links provide more detail on the terms, technologies, and approach
 * link:Specifications[Test Specifications]
 * link:Examples[Examples]
 * link:TestTypes[Using +morc+ for other types of testing]
-* http://camel.apache.org/[Apache Camel]
+* http://camel.apache.org/[Apache Camel] (any investment here will not go wasted)
