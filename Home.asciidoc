@@ -57,6 +57,7 @@ and this will add two headers: +a+ and +b+ to the outgoing request, similarly
 will validate that two headers received to an expectation endpoint with the appropriate values.
 
 Since using text strings as an input can become cumbersome it is possible to externalise resources as files, and can be referenced off the test classpath using the +classpath+ function to be evaluated to the appropriate resource type:
+[source,java]
 ...
 .requestBody(xml(classpath("/data/input1.xml")))
 ...
