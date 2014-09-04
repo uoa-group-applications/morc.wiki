@@ -62,7 +62,7 @@ Since using text strings as an input can become cumbersome it is possible to ext
 .requestBody(xml(classpath("/data/input1.xml")))
 ...
 
-and this will retrieve the XML file +/data/input1.xml+ from the class path and be passed into a request as an XML message. Further details on resources can be found on the link:Resources[Resources] child page, including details on using Groovy templates to create dynamic test inputs.
+and this will retrieve the XML file +/data/input1.xml+ from the class path and be passed into a request as an XML message. Further details on resources can be found on the link:Resources[Resources] child page.
 
 
 
@@ -70,7 +70,7 @@ todo:
 * mocks
 * stubs
 
-+morc+ is more powerful than being used just unit testing, having been successfully used for smoke, load, and integration testing with some minor extensions to the language.
++morc+ is more powerful than being used just unit testing, having been successfully used for smoke, load, and integration testing with some minor extensions to the language. Refer to the link:TestTypes[Test Types] page for further details.
 
 == Getting Started
 
