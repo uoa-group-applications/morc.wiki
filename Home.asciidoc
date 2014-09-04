@@ -64,11 +64,7 @@ Since using text strings as an input can become cumbersome it is possible to ext
 
 and this will retrieve the XML file +/data/input1.xml+ from the class path and be passed into a request as an XML message. Further details on resources can be found on the link:Resources[Resources] child page.
 
-
-
-todo:
-* mocks
-* stubs
+In +morc+ terminology an expectation is effectively a http://en.wikipedia.org/wiki/Mock_object[mock] endpoint -- we create an endpoint that listens to a particular endpoint (using the Camel URI) to provide set of responses (if necessary) and validates any incoming requests/messages match the expectations. On the other hand a http://en.wikipedia.org/wiki/Method_stub[stub] provides a set of responses to an endpoint in order to induce a particular behaviour without concern for the messages it receives. Martin Fowler's http://martinfowler.com/articles/mocksArentStubs.html[`Mocks Aren't Stubs'] provides insight into the difference and is well worth a read. +morc+ treats stubs as mocks without any expectations, and are termed as _lenient_. 
 
 +morc+ is more powerful than being used just unit testing, having been successfully used for smoke, load, and integration testing with some minor extensions to the language. Refer to the link:TestTypes[Test Types] page for further details.
 
