@@ -36,6 +36,27 @@ and similarly with JSON support from the Jackson library:
 
 The advantage of such approach is that variations in the presentation (whitespace) of responses doesn't affect the success of a test. Expectations are evaluated according to http://camel.apache.org/predicate.html[Camel Predicates], and further details are described on the link:Predicates[Predicates] child page.
 
+As shown above we also provide inputs using +inputMessage+ and +requestBody+ based on text: each input is effectively a http://camel.apache.org/processor.html[Camel Processor] that modifies the message exchange in some way.
+[source,java]
+...
+.requestBody(xml("<foo>baz</foo>"))
+...
+
+Will assign an XML document: +<foo>baz</foo>+ to the body of the message to be sent to the target system. Further details on the available types of processors can be found on the link:[Processors] child page. Setting headers is also part of the DSL, both as an expectation and an input as:
+[source,java]
+...
+.requestHeaders(headers(header("a","1"),header("b","2")))
+...
+
+and this will add two headers: +a+ and +b+ to the outgoing request, similarly
+[source,java]
+...
+.expectedHeaders(headers(header("a","1"),header("b","2")))
+...
+
+will validate that two headers received to an expectation endpoint with the appropriate values.
+
+Since using text strings as an input can become cumbersome it is possible
 
 todo:
 * expectation predicates (XML, JSON)
