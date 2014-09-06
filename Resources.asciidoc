@@ -27,7 +27,4 @@ Test Resources are resources used to define a piece of data for a test specifica
 
 === GroovyTemplateTestResource
 
-
-=== 
-
 == Developer's Guide
