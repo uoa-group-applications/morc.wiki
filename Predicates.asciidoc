@@ -4,22 +4,13 @@
 
 Intro, Body, Headers, and Multi Predicates
 
+== Test Resource Predicates
 
 == Using with Groovy template
 
 == XPath
 
 == Regex
-
-== Text Predicate
-
-== XML Predicate
-
-== JSON Predicate
-
-== Headers Predicate
-
-== SOAP Fault Predicate
 
 == Exception Predicate
 
