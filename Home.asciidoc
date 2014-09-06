@@ -23,6 +23,8 @@ syncTest("Capitalisation Test","http://localhost:8080/upper")
 	.requestBody(text("test"))
 	.expectedResponseBody(text("TEST"));
 
+todo: something about uris and camel resources
+
 We note that the +text+ function is used as both an input resource and an expectation -- this shapes how a message is sent, and also how it is validated. The +text+ function validates a message according to the Java http://docs.oracle.com/javase/7/docs/api/java/lang/String.html#equals(java.lang.Object)[+equals+] method, and accordingly dictates the success of the test. We also have support for comparing that an XML document returned by a service under test is semantically valid (with support of XMLUnit):
 [source,java]
 ...
@@ -87,9 +89,24 @@ This will return the body +foo+ to any HTTP request to the endpoint +http://loca
 
 == Getting Started
 
-The https://github.com/dmacdonald2013/morc-example[morc-example] page contains a complete project that can be run using the +mvn test+ command. 
+In Java specifying +morc+ test specifications is as simple as extending the class +MorcTestBuilder+ and implementing the +configure()+ method. A simple example is:
+[source,java]
+import nz.ac.auckland.morc.MorcTestBuilder;
+public class MorcTest extends MorcTestBuilder {
+    @Override
+    public void configure() {
+        syncTest("Simple WS PING test","http://localhost:8090/services/pingService")
+            .requestBody(text("ping")
+            .expectedResponseBody(text("pong"));
+    }
+}
 
-We hope to introduce some kind of web-application in the future that allows developers and testers to drop in DSL fragments to ease this dependency management.
+Probably the easiest way to get started is with Maven as it handles dependencies for testing and integrates easily with continuous integration infrastructure. The https://github.com/dmacdonald2013/morc-example[morc-example] page contains a complete project that can be run using the +mvn test+ command. If you need to use another transport protocol then refer to the http://camel.apache.org/components.html[Camel Components] page, select the one you need, and add it as a test dependency in Maven. E.g. adding support for sending and receiving Amazon SNS messages is as simple as adding the following the pom.xml:
+[source,xml]
+<dependency>
+    <groupId>org.apache.camel</groupId>
+    <artifactId>camel-aws</artifactId>
+</dependency>
 
 == Further Details
 
