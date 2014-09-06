@@ -4,10 +4,30 @@
 
 Test Resources are resources used to define a piece of data for a test specification, they are consumed by the specification as part of a test input, response, or form a predicate for an expectation. 
 
-== classpath
+== Referencing External Resources
+=== classpath
 
-== file
+=== file
 
-== dir
+=== dir
 
-== URL
+=== URL
+
+== Resource Types
+=== PlainTextTestResource
+
+=== XmlTestResource
+
+=== JsonTestResource
+
+=== SoapFaultTestResource
+
+=== HeadersTestResource
+
+
+=== GroovyTemplateTestResource
+
+
+=== 
+
+== Developer's Guide
