@@ -43,7 +43,7 @@ As shown above we also provide inputs using +inputMessage+ and +requestBody+ bas
 .requestBody(xml("<foo>baz</foo>"))
 ...
 
-Will assign an XML document: +<foo>baz</foo>+ to the body of the message to be sent to the target system. Further details on the available types of processors can be found on the link:[Processors] child page. Setting headers is also part of the DSL, both as an expectation and an input as:
+Will assign an XML document: +<foo>baz</foo>+ to the body of the message to be sent to the target system. Further details on the available types of processors can be found on the link:Processors[Processors] child page. Setting headers is also part of the DSL, both as an expectation and an input as:
 [source,java]
 ...
 .requestHeaders(headers(header("a","1"),header("b","2")))
