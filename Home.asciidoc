@@ -65,7 +65,13 @@ Since using text strings as an input can become cumbersome it is possible to ext
 
 and this will retrieve the XML file +/data/input1.xml+ from the class path and be passed into a request as an XML message. Further details on resources can be found on the link:Resources[Resources] child page.
 
-In +morc+ terminology an expectation is effectively a http://en.wikipedia.org/wiki/Mock_object[mock] endpoint -- we create an object that listens to a particular endpoint (using the Camel URI) to provide set of responses (if necessary) and validates any incoming requests/messages match the expectations. As with a test specification, mocks are made up of a number of processors for generating a response, and predicates for ensuring the incoming message/request is valid. An earlier example illustrated subscribing to a JMS destination to ensure the incoming message is valid, (multiple 
+In +morc+ terminology an expectation is effectively a http://en.wikipedia.org/wiki/Mock_object[mock] endpoint -- we create an object that listens to a particular endpoint (using the Camel URI) to provide set of responses (if necessary) and validates any incoming requests/messages match the expectations. As with a test specification, mocks are made up of a number of processors for generating a response, and predicates for ensuring the incoming message/request is valid. An earlier example illustrated an asynchronous expectation subscribing to a JMS destination to ensure the incoming message is valid, we can do a similar synchronous expectation that expects to receive an HTTP body +foo+ and will return the body +baz+:
+[source,java]
+...
+.addExpectation(syncExpectation("http://localhost:8080/foo")
+	.expectedBody(text("foo"))
+	.responseBody(text("baz")))
+...
 
 Alternatively a http://en.wikipedia.org/wiki/Method_stub[stub] provides a set of responses to an endpoint in order to induce a particular behaviour without concern for the messages it receives. Martin Fowler's http://martinfowler.com/articles/mocksArentStubs.html[`Mocks Aren't Stubs'] provides insight into the difference and is well worth a read. +morc+ treats stubs as _lenient_ mocks, that is, a mock without any expectations. An expectation can be set as a mock by adding a +lenient()+ call to the expectation definition:
 [source,java]
@@ -75,7 +81,7 @@ Alternatively a http://en.wikipedia.org/wiki/Method_stub[stub] provides a set of
 	.responseBody(text("foo")))
 ...
 
-This will return the body `foo' to any HTTP request to the endpoint +http://localhost:8080/foo+ for the duration of the test, independent of the number of calls. It is also possible to use the +lenient+ option to selectively expect certain values received by an endpoint, and ignore the others. Please refer to the link:Expectations-and-Mocks[Expectations and Mocks] child page for further details. 
+This will return the body +foo+ to any HTTP request to the endpoint +http://localhost:8080/foo+ for the duration of the test, independent of the number of calls. It is also possible to use the +lenient+ option to selectively expect certain values received by an endpoint, and ignore the others. Please refer to the link:Expectations-and-Mocks[Expectations and Mocks] child page for further details. 
 
 +morc+ is more powerful than being used just unit testing, having been successfully used for smoke, load, and integration testing with some minor extensions to the language. Refer to the link:TestTypes[Test Types] page for further details.
 
