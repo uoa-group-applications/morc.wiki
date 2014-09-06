@@ -23,7 +23,7 @@ syncTest("Capitalisation Test","http://localhost:8080/upper")
 	.requestBody(text("test"))
 	.expectedResponseBody(text("TEST"));
 
-todo: something about uris and camel resources
+The URIs used in a test are effectively Camel URIs, and therefore depend on http://camel.apache.org/components.html[Camel Components]. Once you find the component you're interested in, add the dependency to the classpath, and you can now use the URI as part of your tests. Refer to the example discussed below to get an idea of obtaining these component dependencies with Maven, and also how to configure more advanced properties with Spring.
 
 We note that the +text+ function is used as both an input resource and an expectation -- this shapes how a message is sent, and also how it is validated. The +text+ function validates a message according to the Java http://docs.oracle.com/javase/7/docs/api/java/lang/String.html#equals(java.lang.Object)[+equals+] method, and accordingly dictates the success of the test. We also have support for comparing that an XML document returned by a service under test is semantically valid (with support of XMLUnit):
 [source,java]
