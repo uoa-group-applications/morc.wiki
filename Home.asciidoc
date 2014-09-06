@@ -89,6 +89,8 @@ This will return the body +foo+ to any HTTP request to the endpoint +http://loca
 
 The https://github.com/dmacdonald2013/morc-example[morc-example] page contains a complete project that can be run using the +mvn test+ command. 
 
+We hope to introduce some kind of web-application in the future that allows developers and testers to drop in DSL fragments to ease this dependency management.
+
 == Further Details
 
 The following links provide more detail on the terms, technologies, and approaches discussed above:
