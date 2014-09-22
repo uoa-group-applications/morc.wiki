@@ -39,6 +39,40 @@ a=b
 The HeadersTestResource class is unlike the earlier test resources in that it does not itself validate headers but rather delegates this to another predicate. However the DSL hides this away by creating a predicate as part of specifying expected headers, e.g. +expectedHeaders(headers(header("foo","baz"),header("a","b")))+ will ensure the headers +foo+ and +a+ of the received exchange are set to the expected value using the Object's +equals+ operation (in this case it would be +String.equals+).
 
 === +soapFault+
+This test resource is a little more complex than the ones above because it has several possible parameters:
+
+* _Fault Code_ - This is a required field for specifying a SOAP Fault Code QName, and the standard SERVER and CLIENT QNames are included in the DSL by default and referenced by +SOAPFAULT_SERVER+ and +SOAPFAULT_CLIENT+ respectively
+* _Message_ - This is a required field for specifying the SOAP Fault message
+* _xmlDetail_ - This is an optional element that lets you specify the SOAP fault detail message
+
+For example, +soapFault(SOAPFAULT_SERVER,"some message")+ would generate the following SOAP Fault:
+[source,xml]
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+    <soapenv:Body>
+        <Fault>
+            <faultcode>soapenv:Server</faultcode>
+            <faultstring>some message</faultstring>
+        </Fault>
+    </soapenv:Body>
+</soapenv:Envelope>
+
+While +soapFault(SOAPFAULT_CLIENT,"some message",xml("<moreDetail>big message</moreDetail>"))+ would generate the following SOAP Fault:
+[source,xml] 
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
+    <soapenv:Body>
+        <Fault>
+            <faultcode>soapenv:Client</faultcode>
+            <faultstring>some message</faultstring>
+            <detail>
+                <moreDetail>big message</moreDetail>
+            </detail>
+        </Fault>
+    </soapenv:Body>
+</soapenv:Envelope>
+
+Special care must be taken when using a SOAP Fault as a response in an expectation, as using it as a standard +response(soapFault(...))+ will cause the SOAP Fault to be returned an HTTP 200, which is probably not what is expected. In this case use +soapFaultExpectation(...).responseBody(soapFault(...))+ as this will correctly return the SOAP Fault as an HTTP 500.
+
+This SOAP Fault Test Resource can be used as an +expectedResponse+ where the faultCode, message and XML Detail are compared against the received fault. Furthermore you should specify that an exception is expected back by including +expectsException()+ in the specification definition.
 
 === +groovy+
 
