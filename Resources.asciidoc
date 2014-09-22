@@ -30,9 +30,15 @@ It is possible to override some of the XML processing details by overriding +nz.
 === +json+
 This test resource loads in JSON strings and can accept a standard String input +json("{ \"foo\":\"baz\" }")+ or one of the external references above. It acts as both a processor (setting the body of the exchange) or a predicate (validating the incoming body is the same JSON value using the Jackson JSON library for comparison).
 
-=== +soapFault+
-
 === +headers+
+This test resource loads in key value pairs and allows specification of these pairs in the DSL as +headers(header("foo","baz"),header("a","b"))+ or as an external resource above, which is expected to be in a standard properties format:
+[source,text]
+foo=baz
+a=b
+
+The HeadersTestResource class is unlike the earlier test resources in that it does not itself validate headers but rather delegates this to another predicate. However the DSL hides this away by creating a predicate as part of specifying expected headers, e.g. +expectedHeaders(headers(header("foo","baz"),header("a","b")))+ 
+
+=== +soapFault+
 
 === +groovy+
 
