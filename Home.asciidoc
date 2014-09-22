@@ -89,24 +89,32 @@ This will return the body +foo+ to any HTTP request to the endpoint +http://loca
 
 == Getting Started
 
-In Java specifying +morc+ test specifications is as simple as extending the class +MorcTestBuilder+ and implementing the +configure()+ method. A simple example is:
-[source,java]
-import nz.ac.auckland.morc.MorcTestBuilder;
-public class MorcTest extends MorcTestBuilder {
-    @Override
+In Java specifying +morc+ test specifications is as simple as extending the class +MorcTestBuilder+ and implementing the +configure()+ method. The fastest way to get started is with a Groovy script:
+[source,groovy]
+@Grab(group='nz.ac.auckland.morc',module='morc',version='1.8.0')
+import nz.ac.auckland.morc.MorcTestBuilder
+import nz.ac.auckland.morc.morc
+morc.run(new MorcTestBuilder() {
     public void configure() {
-        syncTest("Simple WS PING test","http://localhost:8090/services/pingService")
-            .requestBody(text("ping")
-            .expectedResponseBody(text("pong"));
+        syncTest("Simple Echo Test", "http://echo.jsontest.com/foo/baz")
+                .expectedResponseBody(json('{ "foo":"baz" }'))
+        syncTest("Another Simple Echo Test", "http://echo.jsontest.com/baz/foo")
+                .expectedResponseBody(json('{ "baz":"foo" }'))
     }
-}
+})
 
-Probably the easiest way to get started is with Maven as it handles dependencies for testing and integrates easily with continuous integration infrastructure. The https://github.com/dmacdonald2013/morc-example[morc-example] page contains a complete project that can be run using the +mvn test+ command. If you need to use another transport protocol then refer to the http://camel.apache.org/components.html[Camel Components] page, select the one you need, and add it as a test dependency in Maven. E.g. adding support for sending and receiving Amazon SNS messages is as simple as adding the following the pom.xml:
+For larger deployments it is recommended to use a full Maven deployment as it handles dependencies for testing and integrates easily with continuous integration infrastructure. The https://github.com/dmacdonald2013/morc-example[morc-example] page contains a complete project that can be run using the +mvn test+ command. If you need to use another transport protocol then refer to the http://camel.apache.org/components.html[Camel Components] page, select the one you need, and add it as a test dependency in Maven. E.g. adding support for sending and receiving Amazon SNS messages is as simple as adding the following the pom.xml:
 [source,xml]
 <dependency>
     <groupId>org.apache.camel</groupId>
     <artifactId>camel-aws</artifactId>
 </dependency>
+
+or for +@Grab+ place the following at the start of your Groovy script:
+[source,groovy]
+@Grab(group='org.apache.camel',module='camel-aws')
+
+Refer to the appropriate Camel documentation to understand the structure of the expected URI format.
 
 == Further Details
 
