@@ -120,13 +120,12 @@ Refer to the appropriate Camel documentation to understand the structure of the 
 
 The following links provide more detail on the terms, technologies, and approaches discussed above:
 
-todo: debugging tests
-
 * link:Resources[Test Resources]
 * link:Processors[Processors]
 * link:Predicates[Predicates]
 * link:Expectations-and-Mocks[Expectations and Mocks]
 * link:Specifications[Test Specifications]
+* link:Debugging-Tests[Debugging Tests]
 * link:Examples[Examples]
 * link:TestTypes[Using +morc+ for other types of testing]
 * http://camel.apache.org/[Apache Camel] (any investment here will not go wasted)
