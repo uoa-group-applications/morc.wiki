@@ -14,7 +14,7 @@ There are a number of convenience methods available in the DSL that allow you to
 +file(String path)+ returns a Java File reference -- this is usually relative to where the program is running. As with +classpath+ this can then be used as part of a +StaticTestResource+. An example is +xml(file("c:/foo.xml"))+ which would return an XML Test Resource containing the contents of +C:/foo.xml+ for use as a body processor or predicate.
 
 === dir
-
++dir(String antPattern)+ allows you to specify http://docs.spring.io/spring-framework/docs/2.5.x/api/org/springframework/core/io/support/PathMatchingResourcePatternResolver.html[Spring/Ant-style] patterns to retrieve a collection of external resources. This is especially useful if you have a series of input files in a directory that you want to send one-by-one as a single test case. For example +xml(dir("inputs/*.xml"))+ will create an XML test resource for each file in the directory -- useable either as a predicate or a processor.
 
 == Resource Types
 === PlainTextTestResource
@@ -26,7 +26,6 @@ There are a number of convenience methods available in the DSL that allow you to
 === SoapFaultTestResource
 
 === HeadersTestResource
-
 
 === GroovyTemplateTestResource
 
