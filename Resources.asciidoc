@@ -7,26 +7,33 @@ Test Resources are resources used to define a piece of data for a test specifica
 == Referencing External Resources
 There are a number of convenience methods available in the DSL that allow you to feed external data into test resources for use as predicates or processors.
 
-=== classpath
+=== +classpath+
 +classpath(String path)+ returns a URI reference to a file on the program's classpath. This URI can then be used by a +StaticTestResource+ (e.g. +xml+, +text+, +json+). If you are using the standard Maven structure then you would typically place files under +/src/test/resources+, e.g. +/src/test/resources/foo.xml+ and refer to it as +classpath("/foo.xml")+. A complete example would be +xml(classpath("/foo.xml"))+ which would return an XML Test Resource capable of acting as either a body processor or predicate.
  
-=== file
+=== +file+
 +file(String path)+ returns a Java File reference -- this is usually relative to where the program is running. As with +classpath+ this can then be used as part of a +StaticTestResource+. An example is +xml(file("c:/foo.xml"))+ which would return an XML Test Resource containing the contents of +C:/foo.xml+ for use as a body processor or predicate.
 
-=== dir
-+dir(String antPattern)+ allows you to specify http://docs.spring.io/spring-framework/docs/2.5.x/api/org/springframework/core/io/support/PathMatchingResourcePatternResolver.html[Spring/Ant-style] patterns to retrieve a collection of external resources. This is especially useful if you have a series of input files in a directory that you want to send one-by-one as a single test case. For example +xml(dir("inputs/*.xml"))+ will create an XML test resource for each file in the directory -- useable either as a predicate or a processor.
+=== +dir+
++dir(String antPattern)+ allows you to specify http://docs.spring.io/spring-framework/docs/2.5.x/api/org/springframework/core/io/support/PathMatchingResourcePatternResolver.html[Spring/Ant-style] patterns to retrieve a collection of external resources. This is especially useful if you have a series of input files in a directory that you want to send one-by-one as a single test case. For example +xml(dir("inputs/*.xml"))+ will create an XML Test Resource for each file in the directory -- useable either as a predicate or a processor.
 
 == Resource Types
-=== PlainTextTestResource
+Using the above resource references, or standard Strings we can then create a number of Test Resources that can be used as predicates or processors for test specifications.
 
-=== XmlTestResource
+=== +text+
+This is a simple text resource that can accept a standard String input +text("foo")+ or one of the external references above. It acts as both a processor (setting the body of the exchange) or a predicate (validating that the incoming body is the same as the text value using +String.equals+).
 
-=== JsonTestResource
+=== +xml+
+This test resource loads in XML as a Document and can accept a standard String input +xml("<foo>baz</foo>")+ or one of the external references above. It acts as both a processor (setting the body of the exchange) or a predicate (validating that the incoming body is the same as the XML value using XMLUnit for comparison).
 
-=== SoapFaultTestResource
+It is possible to override some of the XML processing details by overriding +nz.ac.auckland.morc.utility.XmlUtilities+ and using the +setXmlUtilities+ method. Furthermore the XMLUnit defaults can be overridden by overriding the method +configureXmlUnit()+ in your +MorcTestBuilder+ implementation.
 
-=== HeadersTestResource
+=== +json+
+This test resource loads in JSON strings and can accept a standard String input +json("{ \"foo\":\"baz\" }")+ or one of the external references above. It acts as both a processor (setting the body of the exchange) or a predicate (validating the incoming body is the same JSON value using the Jackson JSON library for comparison).
 
-=== GroovyTemplateTestResource
+=== +soapFault+
+
+=== +headers+
+
+=== +groovy+
 
 == Developer's Guide
