@@ -36,7 +36,7 @@ This test resource loads in key value pairs and allows specification of these pa
 foo=baz
 a=b
 
-The HeadersTestResource class is unlike the earlier test resources in that it does not itself validate headers but rather delegates this to another predicate. However the DSL hides this away by creating a predicate as part of specifying expected headers, e.g. +expectedHeaders(headers(header("foo","baz"),header("a","b")))+ 
+The HeadersTestResource class is unlike the earlier test resources in that it does not itself validate headers but rather delegates this to another predicate. However the DSL hides this away by creating a predicate as part of specifying expected headers, e.g. +expectedHeaders(headers(header("foo","baz"),header("a","b")))+ will ensure the headers +foo+ and +a+ of the received exchange are set to the expected value using the Object's +equals+ operation (in this case it would be +String.equals+).
 
 === +soapFault+
 
