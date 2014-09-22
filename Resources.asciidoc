@@ -2,16 +2,19 @@
 :toc:
 :toc-placement: preamble
 
-Test Resources are resources used to define a piece of data for a test specification, they are consumed by the specification as part of a test input, response, or form a predicate for an expectation. 
+Test Resources are resources used to define a piece of data for a test specification, they are consumed by the specification as part of a test input, response, or form a predicate for an expectation.
 
 == Referencing External Resources
-=== classpath
+There are a number of convenience methods available in the DSL that allow you to feed external data into test resources for use as predicates or processors.
 
+=== classpath
++classpath(String path)+ returns a URI reference to a file on the program's classpath. This URI can then be used by a +StaticTestResource+ (e.g. +xml+, +text+, +json+). If you are using the standard Maven structure then you would typically place files under +/src/test/resources+, e.g. +/src/test/resources/foo.xml+ and refer to it as +classpath("/foo.xml")+. A complete example would be +xml(classpath("/foo.xml"))+ which would return an XML Test Resource capable of acting as either a body processor or predicate.
+ 
 === file
++file(String path)+ returns a Java File reference -- this is usually relative to where the program is running. As with +classpath+ this can then be used as part of a +StaticTestResource+. An example is +xml(file("c:/foo.xml"))+ which would return an XML Test Resource containing the contents of +C:/foo.xml+ for use as a body processor or predicate.
 
 === dir
 
-=== URL
 
 == Resource Types
 === PlainTextTestResource
