@@ -1,0 +1,1 @@
+Change logging level to DEBUG
