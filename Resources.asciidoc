@@ -70,6 +70,8 @@ While +soapFault(SOAPFAULT_CLIENT,"some message",xml("<moreDetail>big message</m
     </soapenv:Body>
 </soapenv:Envelope>
 
+You can also easily specify your own QName using +qname(...)+, e.g. +soapFault(qname("http://business.com,"bizerror"),"some message")+.
+
 Special care must be taken when using a SOAP Fault as a response in an expectation, as using it as a standard +response(soapFault(...))+ will cause the SOAP Fault to be returned an HTTP 200, which is probably not what is expected. In this case use +soapFaultExpectation(...).responseBody(soapFault(...))+ as this will correctly return the SOAP Fault as an HTTP 500.
 
 This SOAP Fault Test Resource can be used as an +expectedResponse+ where the faultCode, message and XML Detail are compared against the received fault. Furthermore you should specify that an exception is expected back by including +expectsException()+ in the specification definition.
@@ -116,3 +118,5 @@ Then we will get 3 XML Test Resources: +<msg><a>1</a><b>2</b><c>3</c></msg>+, +<
 There are often cases where you want to use the same resource multiple times, perhaps to send multiple requests within the same test, or when you expect the same message multiple times. The +times+ operation lets you specify the number of times an input should be used, e.g. +requestBody(times(5,xml("<foo/>")))+ will create 5 request bodies for the XML message +<foo/>+
 
 == Developer's Guide
+* TestResource (how fits in with SyncMockDefinitionBuilder)
+* VariablePair
