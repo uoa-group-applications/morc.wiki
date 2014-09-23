@@ -20,7 +20,7 @@ Internally this uses a +MultiProcessor+ to combine each response body with a del
 === +matchedResponse+
 A +matchedResponse+ allows you to specify the response message for an incoming request based on some predicate. This is useful if you have a +lenient()+ mock (stub), or a mock where the order of requests is unimportant (+noOrdering()+). For example if we have a mock with no expectations, i.e. a stub, and we wish for an incoming request message of "a" to have response "A", and request "b" to have response "B" then we can create such a processor as:
 [source]
-syncExpectation(...).lenient().addPredicate(
+syncExpectation(...).lenient().addPredicates(
 	matchedResponse(answer(text("a"),text("A")),
 			answer(text("b"),text("B")))))
 
