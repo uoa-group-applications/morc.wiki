@@ -6,16 +6,22 @@ Under the link:../Resources[Resources] section we have defined a set of resource
 
 In most cases you will use the included the documented processors and resources, but advanced users will probably want to write their own and we direct them to the Developer Guide below for further details.
 
-== Delayed Response Processor
+== DSL Processors
+These are the set of processors that you access through the standard DSL mechanisms, and the ones most users are likely to interact with.
 
-== Matched Response Processor
+=== +delay+ Delayed Response Processor
 
-== Body Processor
+=== +matchedResponse+ Matched Response Processor
 
-== Headers Processor
+== Internal Processors
+These are the processors used internally, and described here for advanced users.
 
-== Multi Processor
+=== Body Processor
+
+=== Headers Processor
+
+=== Multi Processor
 
 
 == Developer Guide
-Test Resource
+
