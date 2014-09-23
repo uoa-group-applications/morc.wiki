@@ -95,8 +95,18 @@ xml(groovy(classpath("input.tempate"),var("a","3"),var("b","2"),var("c","1")))
 
 which will accordingly be evaluated to +<msg><a>3</a><b>2</b><c>1</c></msg>+. 
 
-We can take this one step further 
+We can take this one step further by specifying a CSV file where each row is a set of variables to be used to create a test resource, and each column in the variable value to be used (where the first row specifies variable names). For example, let us assume we have a CSV +inputs.csv+ with the following contents:
+[source]
+a,b,c
+1,2,3
+3,2,1
+x,y,z
 
+and the following resource declaration:
+[source]
+xml(groovy(classpath("input.template"),csv(text(classpath("inputs.csv")))))
+
+Then we will get 3 XML Test Resources: +<msg><a>1</a><b>2</b><c>3</c></msg>+, +<msg><a>3</a><b>2</b><c>1</c></msg>+, and +<msg><a>x</a><b>y</b><c>z</c></msg>+. We have found this approach useful for quickly generating a wide variety of test cases for loading testing purposes.
 
 === +times+
 There are often cases where you want to use the same resource multiple times, perhaps to send multiple requests within the same test, or when you expect the same message multiple times. The +times+ operation lets you specify the number of times an input should be used, e.g. +requestBody(times(5,xml("<foo/>")))+ will create 5 request bodies for the XML message +<foo/>+
