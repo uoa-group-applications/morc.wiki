@@ -10,6 +10,9 @@ In most cases you will use the included the documented processors and resources,
 These are the set of processors that you access through the standard DSL mechanisms, and the ones most users are likely to interact with.
 
 === +delay+
+This processor simple sends the thread to sleep for the specified amount of time (in milliseconds): this is useful if you want to simulate a slow response expectation. For example if we have three responses for an expectation that we want to delay by 2000ms then we can do the following:
+[source,java]
+.responseBody("a","b","c").addRepeatedProcessor(delay(2000))
 
 === +matchedResponse+
 
