@@ -2,19 +2,11 @@
 
 :toc:
 
-Intro, Body, Headers, & Multi Processor
+A http://camel.apache.org/processor.html[Camel Processor] takes a message exchange and changes it in some way. Usually this is to set the message body/headers in a request to a target system, or the response, but it more powerful in that we can make other changes to requests or responses such as specifying that a fault condition has occurred. One thing to note that multi processor
 
-== PlainText Test Resource
+Some of the processors have already been discussed under the Resources section, as resource references like +xml+ and +json+ are in-fact processors (and predicates too for that matter). Refer to this section for more details
 
-== XML Test Resource
-
-== JSON Test Resource
-
-== Groovy Test Resource (describe using it below, + csv)
-
-== Headers Test Resource
-
-== SOAP Fault Test Resource
+In most cases you will use the included processors, but advanced users will probably want to write their own and we direct them to the Developer's Guide below for further details.
 
 == Delayed Response Processor
 
