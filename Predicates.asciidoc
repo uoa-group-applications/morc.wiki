@@ -16,6 +16,4 @@ Intro, Body, Headers, and Multi Predicates
 
 == HTTP Error Predicate
 
-== Matched Answers
-
 == Developer Guide
