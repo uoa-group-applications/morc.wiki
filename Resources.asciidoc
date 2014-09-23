@@ -85,7 +85,11 @@ text(groovy("<% import static org.apache.commons.lang3.text.WordUtils.capitalize
 
 will evaluate to the text string +A B+. 
 
-The use of +groovy+ is especially useful in the case where we have an external template file that we want to use over a number of tests but with slightly different variables in each. For example, let us assume we have an external file on our classpath +input.template+ that has the contents: +<msg><a>$a</a><b>$b</b><c>$c</c></msg>+ then the code:
+The use of +groovy+ is especially useful in the case where we have an external template file that we want to use over a number of tests but with slightly different variables in each. For example, let us assume we have an external file on our classpath +input.template+ that has the contents: 
+[source]
+<msg><a>$a</a><b>$b</b><c>$c</c></msg>
+
+then the code:
 [source]
 xml(groovy(classpath("input.tempate"),var("a","1"),var("b","2"),var("c","3")))
 
