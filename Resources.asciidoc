@@ -83,7 +83,7 @@ xml(groovy("<foo>$val</foo>",var("val","1")))
 
 will generate an XML resource +<foo>1</foo>+ at runtime that can be used as a message body or predicate. By default this uses the GStringTemplateEngine, but we can use the SimpleTemplateEngine which allows us to inject Groovy code in order to generate test resources at runtime: 
 [source]
-text(groovy("<% import static org.apache.commons.lang3.text.WordUtils.capitalize %>${capitalize(foo)} ${capitalize(baz)}",var("foo","a"),var("baz","b"))) 
+text(groovy("<% import static org.apache.commons.lang3.text.WordUtils.capitalize %>${capitalize(foo)} ${capitalize(baz)}",groovy.text.SimpleTemplateEngine.class,var("foo","a"),var("baz","b"))) 
 
 will evaluate to the text string +A B+. 
 
