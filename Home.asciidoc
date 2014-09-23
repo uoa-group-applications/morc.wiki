@@ -104,6 +104,7 @@ morc.run(new MorcTestBuilder() {
 })
 
 It is highly recommended to use an editor with code completion such as IntelliJ or Eclipse as it will give a good indicator as to what can be used next for an input, and whether your test is valid.
+image::codecompletion.png[Code Completion in IntelliJ]
 
 For larger deployments it is recommended to use a full Maven deployment as it handles dependencies for testing and integrates easily with continuous integration infrastructure. The https://github.com/dmacdonald2013/morc-example[morc-example] page contains a complete project that can be run using the +mvn test+ command. If you need to use another transport protocol then refer to the http://camel.apache.org/components.html[Camel Components] page, select the one you need, and add it as a test dependency in Maven. E.g. adding support for sending and receiving Amazon SNS messages is as simple as adding the following the pom.xml:
 [source,xml]
