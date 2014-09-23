@@ -9,18 +9,18 @@ In most cases you will use the included the documented processors and resources,
 == DSL Processors
 These are the set of processors that you access through the standard DSL mechanisms, and the ones most users are likely to interact with.
 
-=== +delay+ Delayed Response Processor
+=== +delay+
 
-=== +matchedResponse+ Matched Response Processor
+=== +matchedResponse+
 
 == Internal Processors
 These are the processors used internally, and described here for advanced users.
 
-=== Body Processor
+=== BodyProcessor
 
-=== Headers Processor
+=== HeadersProcessor
 
-=== Multi Processor
+=== MultiProcessor
 
 
 == Developer Guide
