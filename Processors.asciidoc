@@ -44,4 +44,13 @@ requestBody(text("a"),text("b"))
 Which would internally result in two +MultiProcessor+ instances, one would contain processors +(text("a"),delay(1000))+, and the other +(text("b"),delay(2000))+. This is because we would implicitly be creating multiple processors through the +text+ +requestBody+ call, and then explicitly adding additional processors to each of these by specifying the index.
 
 == Developer Guide
+Writing your own processors is useful if you want to create dynamic behaviour for a request or response that goes above and beyond what is offered by the standard processors and test resources. It is highly recommended that you have a decent understanding http://camel.apache.org/exchange.html[Camel Exchanges] first, however a straight-forward instantiation of an anonymous class Processor is the easiest way to get started. For example, to return a current UNIX Epoch timestamp to a caller in the response body can be achieved with the following addition to a +syncExpectation+:
+[source, java]
+addProcessors(new Processor() {
+	@Override
+	public void process(Exchange exchange) throws Exception {
+		exchange.getIn().setBody(new java.util.Date().getTime());
+	}
+})
 
+Of course, if you want to use this more often then it would be wise to create a concrete class for this Processsor. 
