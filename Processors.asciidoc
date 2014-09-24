@@ -53,4 +53,4 @@ addProcessors(new Processor() {
 	}
 })
 
-Of course, if you want to use this more often then it would be wise to create a concrete class for this Processsor. 
+Of course, if you want to use this more often then once then it would be wise to create a concrete class for this Processsor. 
