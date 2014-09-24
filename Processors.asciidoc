@@ -38,7 +38,8 @@ Like with the +BodyProcessor+, the +HeadersProcessor+ is used by the DSL +respon
 === MultiProcessor
 Both test specifications and expectations accept a number of processors that are applied to a single exchange; these processors are aggregated into a single +MultiProcessor+, that itself processes all of these when needed. This is implicit to the DSL, and further details can be found on other pages but can be demonstrated as:
 [source]
-requestBody(text("a"),text("b")).addProcessor(0,delay(1000)).addProcessor(1,delay(2000))
+requestBody(text("a"),text("b"))
+    .addProcessor(0,delay(1000)).addProcessor(1,delay(2000))
 
 Which would internally result in two +MultiProcessor+ instances, one would contain processors +(text("a"),delay(1000))+, and the other +(text("b"),delay(2000))+. This is because we would implicitly be creating multiple processors through the +text+ +requestBody+ call, and then explicitly adding additional processors to each of these by specifying the index.
 
