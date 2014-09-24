@@ -30,8 +30,10 @@ This means that the appropriate response is provided independent of the request 
 These are the processors used internally, and described here for advanced users.
 
 === BodyProcessor
+The +BodyProcessor+ is used internally by the DSL in the +responseBody(...)+, +requestBody(...)+, etc. methods to wrap a +TestResource+ (of a particular type). When the exchange arrives to be processed, the +TestResource.getValue()+ operation is called to set the Exchange's _In_ body.
 
 === HeadersProcessor
+Like with the +BodyProcessor+, the +HeadersProcessor+ is used by the DSL +responseHeaders(...)+, +requestHeaders(...)+, etc. methods to wrap the TestResource (of generics type Map<String,Object>). The exchange's _In_ headers are set during processing.
 
 === MultiProcessor
 
