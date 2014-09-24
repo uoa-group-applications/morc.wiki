@@ -2,13 +2,15 @@
 
 Like Processors, http://camel.apache.org/predicate.html[Predicates] are an essential building block in the +morc+ world in that they validate that an incoming message to an expectation, or a response to a request meets certain requirements. At its core this is effectively a function that takes an exchange and evaluates to a boolean based on a validation rule. 
 
+
 == Test Resource Predicates
 
-== Using with Groovy template
 
 == XPath
 
 == Regex
+
+== JSONPath
 
 == Exception Predicate
 
