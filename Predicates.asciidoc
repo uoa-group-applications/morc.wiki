@@ -2,7 +2,7 @@
 
 Like Processors, http://camel.apache.org/predicate.html[Predicates] are an essential building block in the +morc+ world in that they validate that an incoming message to an expectation, or a response to a request meets certain requirements. At its core this is effectively a function that takes an exchange and evaluates to a boolean based on a validation rule.
 
-We have previously discussed Test Resources, such as +xml+ and +json+, that can act as predicates (internally they implement Predicate), and refer the reader to the link:../Resources[Test Resources] page for further details.
+We have previously discussed Test Resources, such as +xml+ and +json+, that can act as predicates (internally they implement Predicate), and refer the reader to the link:../Resources[Test Resources] page for further details. This page will instead cover additional predicates that are of use, and provide guidance to developers wanting to construct their own predicates.
 
 === +xpath+
 This predicate is useful if you expect to receive an XML message but are only concerned with validating a certain part of it. 
