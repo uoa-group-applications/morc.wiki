@@ -4,17 +4,14 @@ Like Processors, http://camel.apache.org/predicate.html[Predicates] are an essen
 
 We have previously discussed Test Resources, such as +xml+ and +json+, that can act as predicates (internally they implement Predicate), and refer the reader to the link:../Resources[Test Resources] page for further details.
 
-== Test Resource Predicates
+=== +xpath+
 
+=== +regex+
 
-== XPath
+=== +jsonpath+
 
-== Regex
+=== +exception+
 
-== JSONPath
-
-== Exception Predicate
-
-== HTTP Error Predicate
+=== +httpExceptionResponse+
 
 == Developer Guide
