@@ -76,7 +76,7 @@ You can also easily specify your own QName using +qname(...)+, e.g. +soapFault(q
 
 Special care must be taken when using a SOAP Fault as a response in an expectation, as using it as a standard +response(soapFault(...))+ will cause the SOAP Fault to be returned an HTTP 200, which is probably not what is expected. In this case use +soapFaultExpectation(...).responseBody(soapFault(...))+ as this will correctly return the SOAP Fault as an HTTP 500.
 
-This SOAP Fault Test Resource can be used as an +expectedResponse+ where the faultCode, message and XML Detail are compared against the received fault. Furthermore you should specify that an exception is expected back by including +expectsException()+ in the specification definition.
+This SOAP Fault Test Resource can be used as an +expectedResponse+ (predicate) where the faultCode, message and XML Detail are compared against the received fault. Furthermore you should specify that an exception is expected back by including +expectsException()+ in the specification definition.
 
 === +groovy+
 Using http://groovy.codehaus.org/Groovy+Templates[Groovy Templates] is a great way to quickly generate a variety of test resources at runtime. The easiest way to get started is to specify a Groovy template as a string, and a list of variables you want to substitute in:
