@@ -15,7 +15,7 @@ Then we can create a predicate by adding the following:
 [source,java]
 expectedBody(xpath("/foo/baz/text() = 'abc'"))
 
-Support for namespaces is also available by adding +namespace(...)+ calls to xpath function; let us add namespaces to the above message:
+Support for namespaces is also available by adding +namespace(prefix,uri)+ calls to xpath function; let us add namespaces to the above message:
 [source,xml]
 <ns0:foo xmlns:ns0='http://foo.com'>
     <ns1:baz xmlns:ns1='http://baz.com'>abc</ns1:baz>
@@ -70,8 +70,17 @@ expectedResponse(httpExceptionResponse(500,
     json("{ \"message\":\"database failure\" }")))
 
 === +exception+
+If we expect a Java Exception to be returned back to the client then we can simply add the following to our expectation:
+[source,java]
+syncExpectation(...).expectedResponse(exception()).expectsException()
 
+If we are interested in the class that is returned then we can do the following:
+[source,java]
+expectedResponse(exception(IOException.class))
 
+And if we're interested in validating the message then we can add this as an additional parameter:
+[source,java]
+expectedResponse(exception(IOException.class,"Connection Failed"))
 
 === MultiPredicate
 
