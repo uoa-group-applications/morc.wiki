@@ -5,8 +5,23 @@ Like Processors, http://camel.apache.org/predicate.html[Predicates] are an essen
 We have previously discussed Test Resources, such as +xml+ and +json+, that can act as predicates (internally they implement Predicate), and refer the reader to the link:../Resources[Test Resources] page for further details. This page will instead cover additional predicates that are of use, and provide guidance to developers wanting to construct their own predicates.
 
 === +xpath+
-This predicate is useful if you expect to receive an XML message but are only concerned with validating a certain part of it. 
+This predicate is useful if you expect to receive an XML message but are only concerned with validating a certain part of it. Let us assume that we get following XML message response and we want to validate the contents of element +baz+: 
+[source,xml]
+<foo>
+    <baz>abc</baz>
+</foo>
 
+Then we can create a predicate by adding the following: +expectedBody(xpath("/foo/baz/text() = 'abc'"))+. Support for namespaces is also available by adding +namespace(...)+ calls to xpath function; let us add namespaces to the above message:
+[source,xml]
+<ns0:foo xmlns:ns0='http://foo.com'>
+    <ns1:baz xmlns:ns1='http://baz.com'>abc</ns1:baz>
+</ns0:foo>
+
+Then we would instead set the expectation to:
+[source,java]
+expectedBody(xpath("/ns0:foo/ns1:baz/text() = 'abc'",
+    namespace("ns0", "http://foo.com"),
+    namespace("ns1", "http://baz.com")))
 
 === +regex+
 This predicate checks whether the body matches a particular regular expression: +.expectedBody(regex("[0-9]*"))+ would match a body containing any string of numerals (including empty string), e.g. 123 but not 1a3.
