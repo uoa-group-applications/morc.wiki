@@ -13,7 +13,7 @@ This predicate is useful if you expect to receive an XML message but are only co
 
 Then we can create a predicate by adding the following: 
 [source,java]
-expectedBody(xpath("/foo/baz/text() = 'abc'"))
+expectedResponseBody(xpath("/foo/baz/text() = 'abc'"))
 
 Support for namespaces is also available by adding +namespace(prefix,uri)+ calls to xpath function; let us add namespaces to the above message:
 [source,xml]
@@ -23,14 +23,14 @@ Support for namespaces is also available by adding +namespace(prefix,uri)+ calls
 
 Then we would instead set the expectation to:
 [source,java]
-expectedBody(xpath("/ns0:foo/ns1:baz/text() = 'abc'",
+expectedResponseBody(xpath("/ns0:foo/ns1:baz/text() = 'abc'",
     namespace("ns0", "http://foo.com"),
     namespace("ns1", "http://baz.com")))
 
 === +regex+
 This predicate checks whether the body matches a particular regular expression: 
 [source,java]
-expectedBody(regex("[0-9]*"))
+expectedResponseBody(regex("[0-9]*"))
 
 would match a body containing any string of numerals (including empty string), e.g. 123 but not 1a3.
 
@@ -47,11 +47,11 @@ https://code.google.com/p/json-path/[json-path] is to JSON what XPath is to XML.
 
 Then the predicate
 [source,java]
-expectedBody(jsonpath(".foo.baz[?(@.size > 1)]"))
+expectedResponseBody(jsonpath(".foo.baz[?(@.size > 1)]"))
 
 will evaluate to true (pass this part of the test), while 
 [source,java]
-expectedBody(jsonpath(".foo.baz[?(@.size == 0)]"))
+expectedResponseBody(jsonpath(".foo.baz[?(@.size == 0)]"))
 
 will not. Note that we do not need to prefix +$+ as we implicitly have the root.
 
@@ -83,5 +83,11 @@ And if we're interested in validating the message then we can add this as an add
 expectedResponse(exception(IOException.class,"Connection Failed"))
 
 === MultiPredicate
+This is an extremely similar description as for MultiProcessor: both test specifications and expectations accept a number of predicates that are used to validate a single exchange; these predicates are aggregated into a single +MultiPredicate+. This is implicit to the DSL, and further details can be found on other pages but can be demonstrated as:
+[source]
+expectedResponseBody(text("a"),text("b"))
+    .addPredicate(0,regex("[a-z]")).addPredicate(1,regex("[a-z]"))
+
+Which would internally result in two +MultiPredicate+ instances, one would contain processors +(text("a"),regex("[a-z]"))+, and the other +(text("b"),regex("[a-z]")+. This is because we would implicitly be creating multiple predicates through the +text+ +expectedResponseBody+ call, and then explicitly adding additional predicates to each of these by specifying the index.
 
 == Developer Guide
