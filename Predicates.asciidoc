@@ -91,3 +91,14 @@ expectedResponseBody(text("a"),text("b"))
 Which would internally result in two +MultiPredicate+ instances, one would contain processors +(text("a"),regex("[a-z]"))+, and the other +(text("b"),regex("[a-z]")+. This is because we would implicitly be creating multiple predicates through the +text+ +expectedResponseBody+ call, and then explicitly adding additional predicates to each of these by specifying the index.
 
 == Developer Guide
+If you wish to write your own predicate to confirm the exchange is valid then you need only implement the Camel Predicate method. It is important that you have a solid understanding of how predicates and Camel Exchanges work in order to ensure robust test cases. A big advantage of this approach is that it is easy to create dynamic and repeatable test behaviour. For example, let us assume that we want to check that the response body contains a UNIX epoch timestamp that is within the last 10s then our predicate could look like:
+[source,java]
+syncTest("Simple JSON PING no message", "http://localhost:8093/jsonPingService")
+    .expectedResponse(new Predicate() {
+        @Override
+        public boolean matches(Exchange exchange) {
+            long currentTime = new java.util.Date().getTime();
+	    return exchange.getIn().getBody(Long.class) >= currentTime - 10000;
+        }
+    })...
+
