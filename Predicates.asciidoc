@@ -55,9 +55,22 @@ expectedBody(jsonpath(".foo.baz[?(@.size == 0)]"))
 
 will not. Note that we do not need to prefix +$+ as we implicitly have the root.
 
+=== +httpExceptionResponse+
+This is a predicate useful for ensuring the response back from a target endpoint is non-2xx. If we expect back an HTTP 500 (Internal Server Error) then we can configure the following for our synchronous specification:
+[source,java]
+expectedResponse(httpExceptionResponse(500))
+
+Because an exception is expected we must explicitly add this as part of the specification by calling:
+[source,java]
+expectsException()
+
+We can also add a predicate that checks the exchange meets additional criteria, for example if we assume that the response body should contain a specific JSON body then we can set up the expectation as:
+[source,java]
+expectedResponse(httpExceptionResponse(500,json("{ \"message\":\"database failure\" }")))
+
 === +exception+
 
-=== +httpExceptionResponse+
+
 
 === MultiPredicate
 
