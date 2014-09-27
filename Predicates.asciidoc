@@ -93,7 +93,8 @@ Which would internally result in two +MultiPredicate+ instances, one would conta
 == Developer Guide
 If you wish to write your own predicate to confirm the exchange is valid then you need only implement the Camel Predicate method. It is important that you have a solid understanding of how predicates and Camel Exchanges work in order to ensure robust test cases. A big advantage of this approach is that it is easy to create dynamic and repeatable test behaviour. For example, let us assume that we want to check that the response body contains a UNIX epoch timestamp that is within the last 10s then our predicate could look like:
 [source,java]
-syncTest("Simple JSON PING no message", "http://localhost:8093/jsonPingService")
+syncTest(...)
+    ...
     .expectedResponse(new Predicate() {
         @Override
         public boolean matches(Exchange exchange) {
@@ -102,3 +103,4 @@ syncTest("Simple JSON PING no message", "http://localhost:8093/jsonPingService")
         }
     })...
 
+Of course, implementing this as a concrete class will enable reuse in other test cases.
