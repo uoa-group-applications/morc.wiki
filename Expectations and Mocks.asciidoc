@@ -12,7 +12,7 @@ asyncExpectation("jms:somequeue")
     .expectedBody(text("foo"))
     .expectedHeaders(headers(header("foo","baz")))
 
-This will expect a total of 1 exchange on the topic with the body and headers as described. There is a 1-1 matching between body and headers in the context of expecting multiple messages meaning the list from +expectedBody+ is combined internally with the list for +expectedHeaders+. For example, if we were to specify:
+will expect a total of 1 exchange on the topic with the body and headers as described. There is a 1-1 matching between body and headers in the context of expecting multiple messages meaning the list from +expectedBody+ is combined internally with the list for +expectedHeaders+. For example, if we were to specify:
 [source,java]
 asyncExpectation("jms:somequeue")
     .expectedBody(text("1"),text("2"),text("3"))
