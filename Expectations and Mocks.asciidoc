@@ -7,7 +7,7 @@ In +morc+ a http://en.wikipedia.org/wiki/Mock_object[mock] is a service that con
 == Types
 As already described, the canonical form of a mock is a collection of predicates and processors to set an expectation for calls to a service. The types described below are part of the DSL and provide syntactic sugar around creating an expectation with the specific requirements.
 
-=== Asynchronous
+=== asyncExpectation
 An asynchronous expectation (mock) need only provide a series of predicates around what exchange/message we expect to receive on an endpoint; it doesn't make sense to provide any processors here because it is unlikely that any further processing will be needed to assist the unit under testing. You would usually specify an asynchronous transport in the URI (JMS, SEDA, etc.) and then +expectedBody(...)+ and +expectedHeaders(...)+. For example, if we have a JMS message that we expect to contain a certain body and headers then the expectation definition:
 [source,java]
 asyncExpectation("jms:somequeue")
@@ -24,7 +24,7 @@ Then a total of 3 messages will be expected, with the first message having body 
 
 Please note that asynchronous expectations defaults to +partial()+ ordering, and only supports +partial()+ and +none()+ ordering (see details below, and also link:Specifications[Specifications]).
 
-=== Synchronous
+=== syncExpectation
 Like an asynchronous specification/mock, a synchronous specification/mock expects certain exchanges, but also uses processors to provide a canned response back to the caller. This comes in the form of +responseBody(...)+ and +responseHeaders(...)+; if we want to return multiple response bodies and headers back to the client then we could create the following expectation:
 [source,java]
 syncExpectation("http://0.0.0.0:8080/foo")
