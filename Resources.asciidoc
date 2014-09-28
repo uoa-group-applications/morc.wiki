@@ -9,30 +9,30 @@ You may note the use of the word 'implicit' preceding the word processor through
 == Referencing External Resources
 There are a number of convenience methods available in the DSL that allow you to feed external data into test resources for use as predicates or processors.
 
-=== +classpath+
+=== classpath
 +classpath(String path)+ returns a URI reference to a file on the program's classpath. This URI can then be used by a +StaticTestResource+ (e.g. +xml+, +text+, +json+). If you are using the standard Maven structure then you would typically place files under +/src/test/resources+, e.g. +/src/test/resources/foo.xml+ and refer to it as +classpath("/foo.xml")+. A complete example would be +xml(classpath("/foo.xml"))+ which would return an XML Test Resource capable of acting as either a body (implicit) processor or predicate.
  
-=== +file+
+=== file
 +file(String path)+ returns a Java File reference -- this is usually relative to where the program is running. As with +classpath+ this can then be used as part of a +StaticTestResource+. An example is +xml(file("c:/foo.xml"))+ which would return an XML Test Resource containing the contents of +C:/foo.xml+ for use as a body (implicit) processor or predicate.
 
-=== +dir+
+=== dir
 +dir(String antPattern)+ allows you to specify http://docs.spring.io/spring-framework/docs/2.5.x/api/org/springframework/core/io/support/PathMatchingResourcePatternResolver.html[Spring/Ant-style] patterns to retrieve a collection of external resources. This is especially useful if you have a series of input files in a directory that you want to send one-by-one as a single test case. For example +xml(dir("inputs/*.xml"))+ will create an XML Test Resource for each file in the classpath-relative directory +/inputs+ -- useable either as a predicate or a (implicit) processor.
 
 == Resource Types
 Using the above resource references, or standard Strings we can then create a number of Test Resources that can be used as predicates or processors for test specifications.
 
-=== +text+
+=== text
 This is a simple text resource that can accept a standard String input +text("foo")+ or one of the external references above. It acts as both a (implicit) processor (setting the body of the exchange) or a predicate (validating that the incoming body is the same as the text value using +String.equals+).
 
-=== +xml+
+=== xml
 This test resource loads in XML as a Document and can accept a standard String input +xml("<foo>baz</foo>")+ or one of the external references above. It acts as both a (implicit) processor (setting the body of the exchange) or a predicate (validating that the incoming body is the same as the XML value using XMLUnit for comparison).
 
 It is possible to override some of the XML processing details by overriding +nz.ac.auckland.morc.utility.XmlUtilities+ and using the +setXmlUtilities+ method. Furthermore the XMLUnit defaults can be overridden by overriding the method +configureXmlUnit()+ in your +MorcTestBuilder+ implementation.
 
-=== +json+
+=== json
 This test resource loads in JSON strings and can accept a standard String input +json("{ \"foo\":\"baz\" }")+ or one of the external references above. It acts as both a (implicit) processor (setting the body of the exchange) or a predicate (validating the incoming body is the same JSON value using the Jackson JSON library for comparison).
 
-=== +headers+
+=== headers
 This test resource loads in key value pairs and allows specification of these pairs in the DSL as +headers(header("foo","baz"),header("a","b"))+ or as an external resource above, which is expected to be in a standard properties format:
 [source,text]
 foo=baz
@@ -40,7 +40,7 @@ a=b
 
 The HeadersTestResource class is unlike the earlier test resources in that it does not itself validate headers but rather delegates this to another predicate. However the DSL hides this away by creating a predicate as part of specifying expected headers, e.g. +expectedHeaders(headers(header("foo","baz"),header("a","b")))+ will ensure the headers +foo+ and +a+ of the received exchange are set to the expected value using the Object's +equals+ operation (in this case it would be +String.equals+).
 
-=== +soapFault+
+=== soapFault
 This test resource is a little more complex than the ones above because it has several possible parameters:
 
 * _Fault Code_ - This is a required field for specifying a SOAP Fault Code QName, and the standard SERVER and CLIENT QNames are included in the DSL by default and referenced by +SOAPFAULT_SERVER+ and +SOAPFAULT_CLIENT+ respectively
@@ -78,7 +78,7 @@ Special care must be taken when using a SOAP Fault as a response in an expectati
 
 This SOAP Fault Test Resource can be used as an +expectedResponse+ (predicate) where the faultCode, message and XML Detail are compared against the received fault. Furthermore you should specify that an exception is expected back by including +expectsException()+ in the specification definition.
 
-=== +groovy+
+=== groovy
 Using http://groovy.codehaus.org/Groovy+Templates[Groovy Templates] is a great way to quickly generate a variety of test resources at runtime. The easiest way to get started is to specify a Groovy template as a string, and a list of variables you want to substitute in:
 [source]
 xml(groovy("<foo>$val</foo>",var("val","1")))
@@ -116,5 +116,5 @@ xml(groovy(classpath("input.template"),csv(text(classpath("inputs.csv")))))
 
 Then we will get 3 XML Test Resources: +<msg><a>1</a><b>2</b><c>3</c></msg>+, +<msg><a>3</a><b>2</b><c>1</c></msg>+, and +<msg><a>x</a><b>y</b><c>z</c></msg>+. We have found this approach useful for quickly generating a wide variety of test cases for loading testing purposes.
 
-=== +times+
+=== times
 There are often cases where you want to use the same resource multiple times, perhaps to send multiple requests within the same test, or when you expect the same message multiple times. The +times+ operation lets you specify the number of times an input should be used, e.g. +requestBody(times(5,xml("<foo/>")))+ will create 5 request bodies for the XML message +<foo/>+
