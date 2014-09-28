@@ -49,7 +49,7 @@ addExpectation(httpErrorExpectation()
     .statusCode(503)
     .expectedBody(text("1")))
 
-If no status code is provided then the default will be 500 (Internal Server Error).
+If no status code is provided then the default will be 500 (Internal Server Error). This expectation also applies to *every* message that is associated with it meaning if we have 2 +expectedBody+ values then 503 will be returned for both.
 
 === soapFaultExpectation
 
