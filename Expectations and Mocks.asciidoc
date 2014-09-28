@@ -18,7 +18,7 @@ asyncExpectation("jms:somequeue")
     .expectedBody(text("1"),text("2"),text("3"))
     .expectedHeaders(headers(header("a","b")),headers(header("c","d")))
 
-Then a total of 3 messages will be expected, with the first message having body +1+ and header +a+, the second having body +2_ and header +c+, and the third expecting only the body +3+. We continue the discussion of multiple message expectations (and responses) below.
+Then a total of 3 messages will be expected, with the first message having body +1+ and header +a+, the second having body +2+ and header +c+, and the third expecting only the body +3+. We continue the discussion of multiple message expectations (and responses) below.
 
 Please note that asynchronous expectations only support _partial_ and _none_ ordering (see details below, and also link:Specifications[Specifications]).
 
