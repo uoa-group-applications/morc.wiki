@@ -1,10 +1,12 @@
 = Predicates
+:toc:
+:toc-placement: preamble
 
 Like Processors, http://camel.apache.org/predicate.html[Predicates] are an essential building block in the +morc+ world in that they validate that an incoming message to an expectation, or a response to a request meets certain requirements. At its core this is effectively a function that takes an exchange and evaluates to a boolean based on a validation rule.
 
 We have previously discussed Test Resources, such as +xml+ and +json+, that can act as predicates (internally they implement Predicate), and refer the reader to the link:../Resources[Test Resources] page for further details. This page will instead cover additional predicates that are of use, and provide guidance to developers wanting to construct their own predicates.
 
-=== +xpath+
+=== xpath
 This predicate is useful if you expect to receive an XML message but are only concerned with validating a certain part of it. Let us assume that we get following XML message response and we want to validate the contents of element +baz+: 
 [source,xml]
 <foo>
@@ -27,14 +29,14 @@ expectedResponseBody(xpath("/ns0:foo/ns1:baz/text() = 'abc'",
     namespace("ns0", "http://foo.com"),
     namespace("ns1", "http://baz.com")))
 
-=== +regex+
+=== regex
 This predicate checks whether the body matches a particular regular expression: 
 [source,java]
 expectedResponseBody(regex("[0-9]*"))
 
 would match a body containing any string of numerals (including empty string), e.g. 123 but not 1a3.
 
-=== +jsonpath+
+=== jsonpath
 https://code.google.com/p/json-path/[json-path] is to JSON what XPath is to XML. Let us assume we have the following JSON:
 [source,json]
 {
@@ -55,7 +57,7 @@ expectedResponseBody(jsonpath(".foo.baz[?(@.size == 0)]"))
 
 will not. Note that we do not need to prefix +$+ as we implicitly have the root.
 
-=== +httpExceptionResponse+
+=== httpExceptionResponse
 This is a predicate useful for ensuring the response back from a target endpoint is non-2xx. If we expect back an HTTP 500 (Internal Server Error) then we can configure the following for our synchronous specification:
 [source,java]
 expectedResponse(httpExceptionResponse(500))
@@ -69,7 +71,7 @@ We can also add a predicate that checks the exchange meets additional criteria, 
 expectedResponse(httpExceptionResponse(500,
     json("{ \"message\":\"database failure\" }")))
 
-=== +exception+
+=== exception
 If we expect a Java Exception to be returned back to the client then we can simply add the following to our expectation:
 [source,java]
 syncExpectation(...).expectedResponse(exception()).expectsException()
