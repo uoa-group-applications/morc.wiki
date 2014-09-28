@@ -62,7 +62,13 @@ addExpectation(soapFaultExpectation("cxf:http://localhost:8092/targetWS?wsdlURL=
 Further details on +soapFault+ can be found on the link:Resources[Resources] page.
 
 === exceptionExpectation
+In some instances we want to return a Java exception as part of the exchange response, and this can be achieved as follows:
+[source,java]
+addExpectation(exceptionExpectation("seda:foo")
+    .exception(new IOException("connection problem"))
+    .expectedBody(text("1"))
 
+As with +soapFaultExpectation+ this will return the exception with each body, if needed you can string together multiple expectations for the same endpoint in order to provide both standard and exceptional responses (see the  link:Specifications[Specifications] page).
 
 == lenient processing (stubs)
 
