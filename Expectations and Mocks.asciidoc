@@ -8,11 +8,15 @@ As already described, the canonical form of a mock is a collection of predicates
 === Asynchronous
 An asynchronous expectation (mock) need only provide a series of predicates around what exchange/message we expect to receive on an endpoint; it doesn't make sense to provide any processors here because it is unlikely that any further processing will be needed to assist the unit under testing. You would usually specify an asynchronous transport in the URI (JMS, SEDA, etc.) and then +expectedBody(...)+ and +expectedHeaders(...)+. For example, if we have a JMS message that we expect to contain a certain body and headers then the expectation definition:
 [source,java]
-asyncExpectation("jms:somequeue").expectedBody(text("foo")).expectedHeaders(headers(header("foo","baz")))
+asyncExpectation("jms:somequeue")
+    .expectedBody(text("foo"))
+    .expectedHeaders(headers(header("foo","baz")))
 
 This will expect a total of 1 exchange on the topic with the body and headers as described. There is a 1-1 matching between body and headers in the context of expecting multiple messages meaning the list from +expectedBody+ is combined internally with the list for +expectedHeaders+. For example, if we were to specify:
 [source,java]
-asyncExpectation("jms:somequeue").expectedBody(text("1"),text("2"),text("3")).expectedHeaders(headers(header("a","b")),headers(header("c","d")))
+asyncExpectation("jms:somequeue")
+    .expectedBody(text("1"),text("2"),text("3"))
+    .expectedHeaders(headers(header("a","b")),headers(header("c","d")))
 
 Then a total of 3 messages will be expected, with the first message having body +1+ and header +a+, the second having body +2_ and header +c+, and the third expecting only the body +3+. We continue the discussion of multiple message expectations (and responses) below.
 
