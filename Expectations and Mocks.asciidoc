@@ -1,4 +1,6 @@
 = Expectations and Mocks
+:toc:
+:toc-placement: preamble
 
 In +morc+ a http://en.wikipedia.org/wiki/Mock_object[mock] is a service that consists of a set of expectations (Predicates) on the data it expects to receive (or state it should be in) and a set of response data (Processors) to mimic a real instance of this service. In this section we will expand on the different types of mocks/expectations that exist in +morc+, how they can be used in a variety of use-cases, and finally how developers can extend +morc+ to create their own custom expectations.
 
