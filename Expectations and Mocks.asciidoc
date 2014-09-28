@@ -43,6 +43,11 @@ addExpectation(unreceivedExpectation("http://0.0.0.0:8080/finalStep"))
 Because we don't expect to receive any messages from this endpoint it follows that we cannot create any predicates or processors on this expectation/mock.
 
 === httpErrorExpectation
+This expectation is for services that are expected to return non-2xx error codes back to the client; this is useful for testing how a unit under testing behaves when an error occurs. A simple expectation to return HTTP 503  (Service Unavailable) back to the client is as follows:
+[source,java]
+addExpectation(httpErrorExpectation().statusCode(503).expectedBody(text("1")))
+
+If no status code is provided then the default will be 500 (Internal Server Error).
 
 === soapFaultExpectation
 
