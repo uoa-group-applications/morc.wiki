@@ -33,13 +33,19 @@ syncExpectation("http://0.0.0.0:8080/foo")
 
 This will have the same incoming requirements as the asynchronous expectation described earlier, however it will provide three response bodies (+a+,+b+, and +c+), and the headers +1+, +2+ for the first two messages respectively. This means that response bodies and headers match as a list of processors like predicates.
 
-=== Exception Response
+=== unreceivedExpectation
+If we want to be sure that the integration unit under testing doesn't call a particular service then we can use the +unreceivedExpectation(...)+. Let us assume that we are testing a particular error case for an orchestration service, and we want to be sure that the final endpoint in the process isn't called then an expectation could be created as:
+[source,java]
+addExpectation(unreceivedExpectation("http://0.0.0.0:8080/finalStep"))
 
-=== SOAP Fault Response
+Because we don't expect to receive any messages from this endpoint it follows that we cannot create any predicates or processors on this expectation/mock.
 
-=== HTTP Error Response
+=== httpErrorExpectation
 
-=== Unreceived expectation
+=== soapFaultExpectation
+
+=== exceptionExpectation
+
 
 == lenient processing (stubs)
 
