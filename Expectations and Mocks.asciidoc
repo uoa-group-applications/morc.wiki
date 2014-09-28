@@ -31,7 +31,7 @@ syncExpectation("http://0.0.0.0:8080/foo")
     .responseBody(text("a"),text("b"),text("c"))
     .responseHeaders(headers(headers("1","1")),headers(header("2","3")))
 
-This will have the same incoming expectations as the asynchronous expectation described earlier, however it will provide three response bodies (+a+,+b+, and +c+), and the headers +1+, +2+ for the first two messages respectively. This means that response bodies and headers match as a list of processors like predicates.
+This will have the same incoming requirements as the asynchronous expectation described earlier, however it will provide three response bodies (+a+,+b+, and +c+), and the headers +1+, +2+ for the first two messages respectively. This means that response bodies and headers match as a list of processors like predicates.
 
 === Exception Response
 
