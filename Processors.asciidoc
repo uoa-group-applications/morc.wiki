@@ -1,4 +1,6 @@
 = Processors
+:toc:
+:toc-placement: preamble
 
 A http://camel.apache.org/processor.html[Processor] takes a message exchange and changes it in some way. Usually this is to set the message body/headers in a request to a target system, or the response back to the client, but it more powerful in that we can make other changes to requests or responses such as specifying that a fault condition has occurred. 
 
@@ -9,7 +11,7 @@ In most cases you will use the included and documented processors and resources,
 == DSL Processors
 These are the set of processors that you access through the standard DSL mechanisms, and the ones most users are likely to interact with.
 
-=== +delay+
+=== delay
 This processor simple sends the thread to sleep for the specified amount of time (in milliseconds): this is useful if you want to simulate a slow response expectation. For example if we have three responses for an expectation that we want to delay by 2000ms then we can do the following:
 [source]
 syncExpectation(...).responseBody(text("a"),text("b"),text("c"))
@@ -17,7 +19,7 @@ syncExpectation(...).responseBody(text("a"),text("b"),text("c"))
 
 Internally this uses a +MultiProcessor+ to combine each response body with a delay (sleep) processor.
 
-=== +matchedResponse+
+=== matchedResponse
 A +matchedResponse+ allows you to specify the response message for an incoming request based on some predicate. This is useful if you have a +lenient()+ mock (stub), or a mock where the order of requests is unimportant (+noOrdering()+). For example if we have a mock with no expectations, i.e. a stub, and we wish for an incoming request message of "a" to have response "A", and request "b" to have response "B" then we can create such a processor as:
 [source]
 syncExpectation(...).lenient().addPredicates(
