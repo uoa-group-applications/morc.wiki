@@ -52,6 +52,12 @@ addExpectation(httpErrorExpectation("http://0.0.0.0/service")
 If no status code is provided then the default will be 500 (Internal Server Error). This expectation also applies to *every* message that is associated with it meaning if we have 2 +expectedBody+ values then 503 will be returned for both.
 
 === soapFaultExpectation
+This is much like +httpErrorExpectation+ but instead returns SOAP Faults back with help from CXF, and can be specified in the responseBody:
+[source,java]
+addExpectation(soapFaultExpectation("cxf:http://localhost:8092/targetWS?wsdlURL=data/PingService.wsdl")
+    .responseBody(soapFault(SOAPFAULT_SERVER, "Pretend Fault", xml("<detail><foo/></detail>"))))
+
+Further details on +soapFault+ can be found on the link:Resources[Resources] page.
 
 === exceptionExpectation
 
