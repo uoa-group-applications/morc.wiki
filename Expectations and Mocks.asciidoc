@@ -64,13 +64,34 @@ Further details on +soapFault+ can be found on the link:Resources[Resources] pag
 === exceptionExpectation
 In some instances we want to return a Java exception as part of the exchange response, and this can be achieved as follows:
 [source,java]
-addExpectation(exceptionExpectation("seda:foo")
+addExpectation(exceptionExpectation("jms:queue")
     .exception(new IOException("connection problem"))
     .expectedBody(text("1"))
 
-As with +soapFaultExpectation+ this will return the exception with each body, if needed you can string together multiple expectations for the same endpoint in order to provide both standard and exceptional responses (see the  link:Specifications[Specifications] page).
+As with +soapFaultExpectation+ this will return the exception with each body, if needed you can string together multiple expectations for the same endpoint in order to provide both standard and exceptional responses (see the  link:Specifications[Specifications] page). We have found this useful for ensuring JMS messages transactions are handled correctly (we can ensure the number of retries is correct, and also add an expectation on a dead letter queue if necessary).
 
-== lenient processing (stubs)
+== lenient (stubs)
+In some cases we are interested in providing responses back to a calling client without validating behaviour, that is, we want an expectation to effectively act as a _stub_. In +morc+ these expectations are termed as +lenient+. For example a +lenient()+ expectation with a set of responses would be declared as:
+[source,java]
+addExpectation(syncExpectation("http://0.0.0.0/message")
+    .lenient()
+    .responseBody(text("a"),text("b"))
+
+And this would cycle through returning response bodies +a+ and +b+. It makes sense that any predicates specified as part of this declaration will be ignored. This is also a good time to make use of the +matchedResponse+ processor, e.g.
+[source,java]
+addExpectation(syncExpectation("http://0.0.0.0/message")
+    .lenient()
+    .matchedResponse(answer(text("a"),text("A")),
+                        answer(text("b"),text("B")))))
+
+Would provide the response +A+ and +B+ to +a+ and +b+ respectively (anything else would not be processed), see link:Processors[Processors] for further details.
+
+More advanced users w
+
+* matchedResponseProcessor
+* lenientPredicate
+* lenientProcessor
+* more than one expectation for an endpoint
 
 == Multiple mock definitions for the same endpoint
 
