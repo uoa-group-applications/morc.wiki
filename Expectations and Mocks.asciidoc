@@ -81,17 +81,23 @@ And this would cycle through returning response bodies +a+ and +b+. It makes sen
 [source,java]
 addExpectation(syncExpectation("http://0.0.0.0/message")
     .lenient()
-    .matchedResponse(answer(text("a"),text("A")),
-                        answer(text("b"),text("B")))))
+    .responseBody(matchedResponse(answer(text("a"),text("A")),
+                        answer(text("b"),text("B"))))
 
 Would provide the response +A+ and +B+ to +a+ and +b+ respectively (anything else would not be processed), see link:Processors[Processors] for further details.
 
-More advanced users w
+Advanced users can dictate a predicate to decide when messages should be treated as lenient, and when they should be not. For example, if we decide that the message body +a+ should be treated leniently (i.e. as a stub, where we can receive many messages without concern for their order and number), and that we expect exactly one +b+ message then we could define the following set of expectations:
+[source,java]
+addExpectation(syncExpectation("http://0.0.0.0/message")
+    .lenient(text("a"))
+    .responseBody(text("A"))
+.addExpectation(syncExpectation("http://0.0.0.0/message")
+    .lenient(text("b"))
+    .responseBody(text("B"))
 
-* matchedResponseProcessor
-* lenientPredicate
-* lenientProcessor
-* more than one expectation for an endpoint
+Further details about specifying multiple expectations for the same endpoint URI are described in detail below. We also note that since +lenient+ accepts any predicate it is feasible to specify complex and dynamic behaviour, and refer the reader to the link:Predicates[Predicates] page.
+
+Earlier we described that, by default, a +lenient+ processor will cycle through the provided processor. It is possible to override this by extending the class +MockDefinition.LenientProcessor+. (todo).
 
 == Multiple mock definitions for the same endpoint
 
