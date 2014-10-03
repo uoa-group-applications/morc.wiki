@@ -90,10 +90,10 @@ Advanced users can dictate a predicate to decide when messages should be treated
 [source,java]
 addExpectation(syncExpectation("http://0.0.0.0/message")
     .lenient(text("a"))
-    .responseBody(text("A"))
+    .responseBody(text("A")))
 .addExpectation(syncExpectation("http://0.0.0.0/message")
     .expectedBody(text("b"))
-    .responseBody(text("B"))
+    .responseBody(text("B")))
 
 Further details about specifying multiple expectations for the same endpoint URI are described in detail below. We also note that since +lenient+ accepts any predicate it is feasible to specify complex and dynamic behaviour, and refer the reader to the link:Predicates[Predicates] page.
 
