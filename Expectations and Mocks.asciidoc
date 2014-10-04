@@ -99,12 +99,24 @@ Further details about specifying multiple expectations for the same endpoint URI
 
 Earlier we described that, by default, a +lenient+ processor will cycle through the provided processor. It is possible to override this by extending the class +MockDefinition.LenientProcessor+. (todo).
 
+When you mark an endpoint expectation as lenient then you must keep in mind that any other expectations for the same endpoint (see below) cannot also be marked as lenient.
+
 == Multiple mock definitions for the same endpoint
+As alluded to earlier it is possible to declare multiple expectations for the same endpoint within the same test specification: this is there to validate the ordering of received exchanges between multiple messages over multiple endpoints, and is discussed in further detail on the link:Specifications[Specifications] page. For example the definition:
+[source,java]
+addExpectation(syncExpectation("http://localhost:8080/a").expectBody(text("a")).responseBody("A"))
+.addExpectation(syncExpectation("http://localhost:8080/b").expectBody(text("b")).responseBody("B"))
+.addExpectation(syncExpectation("http://localhost:8080/a").expectBody(text("A")).responseBody("a"))
+
+would expect three messages to endpoints +/a+ and +/b+ with the ordering as defined above. Because of this capability there are some things to consider when using multiple expectations including:
+* Only expectation for an endpoint can be marked as lenient
+* The endpoint ordering and ordering type must match for each expectation
+* The minimalResultWaitTime and reassertionPeriod will be used from the first expectation definition for an endpoint; subsequent settings will be ignored
 
 == Advanced usage of processors and predicates (expected message count)
 
 == ordering (endpoint)
-
+endpoint ordering?
 == endpoint overrides link
 
 == assertion times
