@@ -102,7 +102,7 @@ Earlier we described that, by default, a +lenient+ processor will cycle through 
 When you mark an endpoint expectation as lenient then you must keep in mind that any other expectations for the same endpoint (see below) cannot also be marked as lenient.
 
 == Multiple mock definitions for the same endpoint
-As alluded to earlier it is possible to declare multiple expectations for the same endpoint within the same test specification: this is there to validate the ordering of received exchanges between multiple messages over multiple endpoints, and is discussed in further detail on the link:Specifications[Specifications] page. For example the definition:
+As alluded to earlier it is possible to declare multiple expectations for the same endpoint within the same test specification: this enables us to validate the ordering of received exchanges between multiple messages over multiple endpoints, and is discussed in further detail on the link:Specifications[Specifications] page. For example the definition:
 [source,java]
 addExpectation(syncExpectation("http://localhost:8080/a")
 					.expectBody(text("a"))
