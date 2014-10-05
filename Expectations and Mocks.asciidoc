@@ -120,7 +120,8 @@ would expect three messages to endpoints +/a+ and +/b+ with the ordering as defi
 * The endpoint ordering and ordering type must match for each expectation
 * The _minimalResultWaitTime_ and _reassertionPeriod_ will be used from the first expectation definition for an endpoint; subsequent settings will be ignored
 
-== Advanced usage of processors and predicates (expected message count)
+== Working with Multiple Predicates and Processors
+We've seen earlier that there are several ways to add multiple processors and predicates for an endpoint, and because of this we need to be careful of some of the subtleties associated with this. When thinking about how this is handled we should think of a list of predicates/processors, where each item in the list has a set of predicates/processors (MultiPredicate/MultiProcessor) associated with it. When using +expectedBody+/+responseBody+ and +expectedHeaders+/+responseHeaders+ we've seen that the two will be matched up for each predicate/processor. If we use +addPredicate(Processor)+/+addProcessor(Predicate)+ then these will be added to the end of the list of predicates/processors, and not matched up with any other predicate/processor *unless* we have specified an index as part of this. For example, +addPredicate(5,Predicate)+/+addProcessor(5,Processor)+ will add the predicate/processor to the set of processors for index 5 (expected message, response processor 6).
 
 == ordering (endpoint)
 endpoint ordering?
