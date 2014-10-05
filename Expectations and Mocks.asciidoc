@@ -106,13 +106,13 @@ As alluded to earlier it is possible to declare multiple expectations for the sa
 [source,java]
 addExpectation(syncExpectation("http://localhost:8080/a")
 					.expectBody(text("a"))
-					.responseBody("A"))
+					.responseBody(text("A"))
 .addExpectation(syncExpectation("http://localhost:8080/b")
 					.expectBody(text("b"))
-					.responseBody("B"))
+					.responseBody(text("B"))
 .addExpectation(syncExpectation("http://localhost:8080/a")
 					.expectBody(text("A"))
-					.responseBody("a"))
+					.responseBody(text("a"))
 
 would expect three messages to endpoints +/a+ and +/b+ with the ordering as defined above. Because of this capability there are some things to consider when using multiple expectations including:
 
