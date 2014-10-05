@@ -116,7 +116,7 @@ addExpectation(syncExpectation("http://localhost:8080/a")
 
 would expect three messages to endpoints +/a+ and +/b+ with the ordering as defined above. Because of this capability there are some things to consider when using multiple expectations including:
 
-* Only expectation for an endpoint can be marked as lenient
+* Only one expectation for an endpoint can be marked as lenient
 * The endpoint ordering and ordering type must match for each expectation
 * The _minimalResultWaitTime_ and _reassertionPeriod_ will be used from the first expectation definition for an endpoint; subsequent settings will be ignored
 
