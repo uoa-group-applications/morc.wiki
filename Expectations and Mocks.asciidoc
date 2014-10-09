@@ -126,7 +126,16 @@ We've seen earlier that there are several ways to add multiple processors and pr
 Adding to this 'list' of predicates effectively sets the _expected message count_, that is the number of messages this particular expectation expects to receive. We can specify this explicitly if we are only interested in confirming the incoming messages without caring for their contents. For example setting +.expectedMessageCount(5)+ would ensure 5 messages arrived as part of an expectation; internally we are forming a list of predicates of size 5, although each item in this list contains an empty set of predicates to verify an exchange.
 
 == ordering (endpoint)
-endpoint ordering?
+When working with multiple expectations on different endpoints it is often the case that you want to test the relative arrival of messages, and this relativity can vary depending on the type of messaging. For example _total_ ordering expects messages to arrive in the exact order specified which is useful for synchronous request/responses messages, while _partial_ ordering expects the message at a point after it is defined which is useful for asynchronous messages that might arrive at an undefined point in the future. Finally it is possible to not care at ordering *between* endpoints with _no_ ordering. These are defined for an expectation as follows:
+
+* *total*: +.ordering(totalOrdering())+
+* *partial*: +.ordering(partialOrdering())+
+* *no*: +.ordering(noOrdering())+
+
+These are described in further detail on the specifications page, with examples. We note that *total* is the default ordering type, except for asynchronous endpoints which force *partial* ordering. Furthermore the ordering for each expectation to the same endpoint must be the same otherwise an exception will be thrown by the test builder.
+
+By default predicates for an expectation are validated in the order they are specified, however it is possible to disable this by specifying +.isEndpointOrdered()+ during expectation definition. Like with ordering above this must be the same for every expectation on the same endpoint.
+
 == endpoint overrides link
 
 == assertion times
