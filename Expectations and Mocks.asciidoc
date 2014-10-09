@@ -136,10 +136,18 @@ These are described in further detail on the specifications page, with examples.
 
 By default predicates for an expectation are validated in the order they are specified, however it is possible to disable this by specifying +.isEndpointOrdered()+ during expectation definition. Like with ordering above this must be the same for every expectation on the same endpoint.
 
-== endpoint overrides link
-
 == assertion times
 
 == Mock Feed Processor
+
+== endpoint overrides link
++EndpointOverride+ simple interface implementation with one method +overrideEndpoint(Endpoint endpoint)+ -- this allows you to change something in the endpoint before being passed onto the Camel engine. There are currently two endpoint overrides used by default:
+
+* *CxfEndpointOverride*: this class ensures we set the data format to _PAYLOAD_ and that Jetty doesn't close the port between tests
+* *UrlConnectionOverride*: this simply disables HTTP keep alive between tests as this confuses some application servers
+
+Adding your own endpoint override is as simple as implementing the +EndpointOverride+ interface and adding this to an expectation with +.addEndpointOverride(endpointOverride)+. Of course, it is necessary to have an understanding of Camel endpoints first.
+
+
 
 == Developer Guide
