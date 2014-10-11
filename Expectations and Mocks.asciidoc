@@ -125,7 +125,7 @@ We've seen earlier that there are several ways to add multiple processors and pr
 
 Adding to this 'list' of predicates effectively sets the _expected message count_, that is the number of messages this particular expectation expects to receive. We can specify this explicitly if we are only interested in confirming the incoming messages without caring for their contents. For example setting +.expectedMessageCount(5)+ would ensure 5 messages arrived as part of an expectation; internally we are forming a list of predicates of size 5, although each item in this list contains an empty set of predicates to verify an exchange.
 
-== ordering (endpoint)
+== Ordering
 When working with multiple expectations on different endpoints it is often the case that you want to test the relative arrival of messages, and this relativity can vary depending on the type of messaging. For example _total_ ordering expects messages to arrive in the exact order specified which is useful for synchronous request/responses messages, while _partial_ ordering expects the message at a point after it is defined which is useful for asynchronous messages that might arrive at an undefined point in the future. Finally it is possible to not care at ordering *between* endpoints with _no_ ordering. These are defined for an expectation as follows:
 
 * *total*: +.ordering(totalOrdering())+
@@ -136,12 +136,12 @@ These are described in further detail on the specifications page, with examples.
 
 By default predicates for an expectation are validated in the order they are specified, however it is possible to disable this by specifying +.isEndpointOrdered()+ during expectation definition. Like with ordering above this must be the same for every expectation on the same endpoint.
 
-== assertion times
+== Assertion Times
 
 == Mock Feed Processor
 Internally before an incoming exchange is passed in for validation we have the option of specifying a 'pre-processor' which is effectively a Camel Processor that you can use to modify an exchange in some way. This can specified using +mockFeedPreprocessor(Processor p)+ as part of the definition.
 
-== endpoint overrides
+== Endpoint Overrides
 +EndpointOverride+ is an interface with one method +overrideEndpoint(Endpoint endpoint)+ -- this allows you to change something in the endpoint before being passed onto the Camel engine. There are currently two endpoint overrides used by default:
 
 * *CxfEndpointOverride*: this class ensures we set the data format to _PAYLOAD_ and also that Jetty doesn't close the port between tests
