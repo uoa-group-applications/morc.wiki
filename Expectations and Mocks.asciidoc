@@ -139,8 +139,9 @@ By default predicates for an expectation are validated in the order they are spe
 == assertion times
 
 == Mock Feed Processor
+Internally before an incoming exchange is passed in for validation we have the option of specifying a 'pre-processor' which is effectively a Camel Processor that you can use to modify an exchange in some way. This can specified using +mockFeedPreprocessor(Processor p)+ as part of the definition.
 
-== endpoint overrides link
+== endpoint overrides
 +EndpointOverride+ is an interface with one method +overrideEndpoint(Endpoint endpoint)+ -- this allows you to change something in the endpoint before being passed onto the Camel engine. There are currently two endpoint overrides used by default:
 
 * *CxfEndpointOverride*: this class ensures we set the data format to _PAYLOAD_ and also that Jetty doesn't close the port between tests
