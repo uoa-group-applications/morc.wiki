@@ -23,3 +23,5 @@ Intro, endpoint, description, processors, predicates
 = execute delay
 
 = Endpoint overrides
+
+= spring/properties integration
