@@ -157,5 +157,3 @@ Internally before an incoming exchange is passed in for validation we have the o
 * *UrlConnectionOverride*: this simply disables HTTP keep alive between tests as this confuses some application servers
 
 Adding your own endpoint override is as simple as implementing the +EndpointOverride+ interface and adding this to an expectation with +.addEndpointOverride(endpointOverride)+. Of course, it is necessary to have an understanding of Camel endpoints first.
-
-== Developer Guide
