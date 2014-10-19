@@ -137,6 +137,12 @@ These are described in further detail on the specifications page, with examples.
 By default predicates for an expectation are validated in the order they are specified, however it is possible to disable this by specifying +.isEndpointOrdered()+ during expectation definition. Like with ordering above this must be the same for every expectation on the same endpoint.
 
 == Assertion Times
+Because some mocks operate on an asynchronous basis it is often important to dictate how long we expect to wait for a message to arrive before deciding a test has succeeded (or failed), and there are a number of timing values we can adjust in order to ensure our mocks remain receiving messages for a suitable period of time including:
+
+* +minimalResultWaitTime(long time)+: The _minimum_ amount of time that +morc+ will wait for validating all predicates are satisfied (this will be used in addition to the the messageResultWait time)
+* +.reassertionPeriod(long time)+: The time in milliseconds that +morc+ will reassert that the mock expectation is still in a valid state. This is often useful for ensuring no additional messages are sent to the mock. For example, using +.reassertionPeriod(5000l)+ would reassert that everything was success another 5 seconds after the first predicates were met in order to ensure no additional messages were received
+
+Please be aware that if you specify more than one expectation for the same endpoint then the first set of timings will be used, with the remainder ignored and a warning logged.
 
 == Mock Feed Processor
 Internally before an incoming exchange is passed in for validation we have the option of specifying a 'pre-processor' which is effectively a Camel Processor that you can use to modify an exchange in some way. This can specified using +mockFeedPreprocessor(Processor p)+ as part of the definition.
