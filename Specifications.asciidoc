@@ -1,10 +1,12 @@
 = Test Specification
-
 :toc:
+:toc-placement: preamble
 
-Intro, endpoint, description, processors, predicates
+A specification brings together all of the previous components to dictate _how_ we expect to invoke a particular endpoint for testing, _what_ we expect in response, in addition to mock expectations on how the component is expected to behave.
 
-== endpoint overrides link
+As with mock expectations, a specification is composed of a number processors (requests/messages) and predicates (expected responses). In addition to this a specification must include an _endpoint URI_ (The Camel endpoint that will be invoked with the associated processors applied to an exchange) an a _test description_ (to describe what we are testing). A specification can also be made up of zero or more expectations that are intended to receive messages from the component under testing. Finally each specification can be made up of multiple parts meaning after validating the first set of requests/messages & expectations to an endpoint URI we can test calling another URI as part of the same test; this is useful for integration testing where we want to test how multiple components work together.
+
+
 
 == Types
 
@@ -12,9 +14,14 @@ Intro, endpoint, description, processors, predicates
 
 === Async
 
+= Multiple Messages
+When specifying multiple processors and predicates it useful to think about this as a list of predicates/processors, where each item in the list has a set of predicates/processors (MultiPredicate/MultiProcessor) associated with it. When using +expectedResponseBody+/+requestBody+ and +expectedResponseHeaders+/+requestHeaders+ we've seen that the two will be matched up for each predicate/processor. If we use +addPredicate(Processor)+/+addProcessor(Predicate)+ then these will be added to the end of the list of predicates/processors, and not matched up with any other predicate/processor *unless* we have specified an index as part of this. For example, +addPredicate(5,Predicate)+/+addProcessor(5,Processor)+ will add the predicate/processor to the set of processors for index 5 (expected message, response processor 6). We note that specifying an index will pad out the list to meet this requirement so +addProcessor(5,Processor)+ will ensure a list of 6 processors is made, where the first 5 processors do no processing at all. If you specify more processors than predicates in a particular expectation then the remaining processors will be discarded (so as to not affect the next possible declaration of an expectation for this endpoint). 
+
 = multiple parts
 
 = expect exception responses
+
+= endpoint overrides link
 
 = mock feed preprocessor
 
