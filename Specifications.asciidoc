@@ -64,7 +64,7 @@ Where _someprops.properties_ would be on the classpath. It is also possible to r
 [source,java]
 endpoint.uri=http://echo.jsontest.com/foo/baz
 
-meaning we can change the endpoint target without having to change our targets without having to recompile code.
+meaning we can change the endpoint target without having to recompile code.
 
 It is also possible to start up a Spring context with additional beans which is useful for particularly complicated CXF and JMS use cases. As with properties the test class just needs to override +getSpringContextPaths()+, e.g.:
 [source,java]
