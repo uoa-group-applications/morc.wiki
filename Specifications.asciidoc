@@ -66,6 +66,14 @@ endpoint.uri=http://echo.jsontest.com/foo/baz
 
 meaning we can change the endpoint target without having to change our targets without having to recompile code.
 
+It is also possible to start up a Spring context with additional beans which is useful for particular complicated CXF and JMS use cases. As with properties the test class just needs to override +getSpringContextPaths()+, e.g.:
+[source,java]
+@Override
+public String[] getSpringContextPaths() {
+    return new String[]{"SomeContext.xml"};
+}
+
+Which make beans available for use either as part of your test with the _applicationContext_ instance variable, or in the Camel URI format.
 
 == Mock Feed Preprocessor
 Internally before response is passed in for validation we have the option of specifying a 'pre-processor' which is effectively a Camel Processor that you can use to modify an exchange in some way. This can specified using +mockFeedPreprocessor(Processor p)+ as part of the definition. This is typically only useful for synchronous test specifications where we care about the response.
