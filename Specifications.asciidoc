@@ -13,7 +13,11 @@ As with mock expectations, a specification is composed of a number processors (r
 === Async
 
 == Ordering of Mock Expectations
-If an exception is received back from the target endpoint then the test will fail by default, even if an exception processor is specified; by adding +expectsException()+ *all* responses back from the endpoint for this part are expected to be exception. This be be expressed as: +syncExpectation(...).expectsException().expectedResponse(exception(IOException.class,"Connection Failed"))+ and further details can be seen on the Predicates page.
+If an exception is received back from the target endpoint then the test will fail by default, even if an exception processor is specified; by adding +expectsException()+ *all* responses back from the endpoint for this part are expected to be exception. This be be expressed as: 
+[code,java]
+syncExpectation(...).expectsException().expectedResponse(exception(IOException.class,"Connection Failed"))
+
+and further details can be seen on the Predicates page.
 
 == Multiple Messages
 When specifying multiple processors and predicates it useful to think about this as a list of predicates/processors, where each item in the list has a set of predicates/processors (MultiPredicate/MultiProcessor) associated with it. When using +expectedResponseBody+/+requestBody+ and +expectedResponseHeaders+/+requestHeaders+ we've seen that the two will be matched up for each predicate/processor. If we use +addPredicate(Processor)+/+addProcessor(Predicate)+ then these will be added to the end of the list of predicates/processors, and not matched up with any other predicate/processor *unless* we have specified an index as part of this. For example, +addPredicate(5,Predicate)+/+addProcessor(5,Processor)+ will add the predicate/processor to the set of processors for index 5 (expected message, response processor 6). We note that specifying an index will pad out the list to meet this requirement so +addProcessor(5,Processor)+ will ensure a list of 6 processors is made, where the first 5 processors do no processing at all. If you specify more processors than predicates in a particular expectation then the remaining processors will be discarded (so as to not affect the next possible declaration of an expectation for this endpoint). 
