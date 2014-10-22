@@ -30,9 +30,26 @@ with further examples on the Predicates page. This usually only makes sense in a
 Using +sendInterval(time)+ allows you to specify the time in milliseconds between sending messages to the target endpoint _for this part of the specification_; if you specify more than one part for the same endpoint then you will have to specify the +sendInterval+ for each part as desired. The default is 1000ms/1s.
 
 == Multiple Parts
+A test in +morc+ can implicitly be split up into multiple parts with +addPart()+; implicitly this is the same thing as multiple specifications but all parts must pass successfully in order for the test to complete successfully. For example:
+[source,java]
+syncTest("Simple Echo Test", "http://echo.jsontest.com/foo/baz")
+        .expectedResponseBody(json("{ \"foo\":\"baz\" }"))
+        .addPart("http://echo.jsontest.com/baz/foo")
+            .expectedResponseBody(json("{ \"baz\":\"foo\" }"));
+
+The call to +addPart(...)+ acts as a demarcation for the next part, by default this uses the same specification type as the previous part (in this case a +syncTest+). To add a part of a different type it is possible to include an additional type specification, e.g.: 
+[source,java]
+syncTest("Simple Echo Test", "http://echo.jsontest.com/foo/baz")
+        .expectedResponseBody(json("{ \"foo\":\"baz\" }"))
+        .addPart("http://echo.jsontest.com/baz/foo",asyncTest())
+            .expectedResponseBody(json("{ \"baz\":\"foo\" }"));
+
+would act as an asynchronous specification for the second part.
+
+There is no reasonable limit to the number of parts that can make up a test specification.
 
 == Execute Delay
-The time in milliseconds to delay before starting this part of the test specification, and can be achieved with +executeDelay(time)+ where the default is 0ms. This is occasionally useful for waiting for a backend component to do something in an arbitrary time before starting this part of the test, although this is usually seen as bad practice. It is also possible to evaluate this dynamically by implementing the interface +nz.ac.auckland.morc.specification.OrchestratedTestSpecification.PartExecuteDelay+.
+The time in milliseconds to delay before starting _this part_ of the test specification, and can be achieved with +executeDelay(time)+ where the default is 0ms. This is occasionally useful for waiting for a backend component to do something in an arbitrary time before starting this part of the test, although this is usually seen as bad practice. It is also possible to evaluate this dynamically by implementing the interface +nz.ac.auckland.morc.specification.OrchestratedTestSpecification.PartExecuteDelay+.
 
 == Spring/Properties Integration
 
