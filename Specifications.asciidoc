@@ -25,7 +25,7 @@ Using +sendInterval(time)+ allows you to specify the time in milliseconds betwee
 == Multiple Parts
 
 == Execute Delay
-The time in milliseconds to delay before starting this part of the test specification, and can be achieved with +executeDelay(time)+ where the default is 0ms. This is occasionally useful for waiting for a backend component to do something in an arbitrary time, although this is usually seen as bad practice. It is also possible to evaluate this dynamically by implementing the interface +nz.ac.auckland.morc.specification.OrchestratedTestSpecification.PartExecuteDelay+.
+The time in milliseconds to delay before starting this part of the test specification, and can be achieved with +executeDelay(time)+ where the default is 0ms. This is occasionally useful for waiting for a backend component to do something in an arbitrary time before starting this part of the test, although this is usually seen as bad practice. It is also possible to evaluate this dynamically by implementing the interface +nz.ac.auckland.morc.specification.OrchestratedTestSpecification.PartExecuteDelay+.
 
 == Spring/Properties Integration
 
