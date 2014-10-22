@@ -48,7 +48,9 @@ would act as an asynchronous specification for the second part.
 There is no reasonable limit to the number of parts that can make up a test specification.
 
 == Execute Delay
-The time in milliseconds to delay before starting _this part_ of the test specification, and can be achieved with +executeDelay(time)+ where the default is 0ms. This is occasionally useful for waiting for a backend component to do something in an arbitrary time before starting this part of the test, although this is usually seen as bad practice. It is also possible to evaluate this dynamically by implementing the interface +nz.ac.auckland.morc.specification.OrchestratedTestSpecification.PartExecuteDelay+.
+The time in milliseconds to delay before starting _this part_ of the test specification, and can be achieved with +executeDelay(time)+ where the default is 0ms. This is occasionally useful for waiting for a backend component to do something in an arbitrary time before starting this part of the test, although this is usually seen as bad practice. It is also possible to evaluate this dynamically by implementing the interface
+[source,java]
+nz.ac.auckland.morc.specification.OrchestratedTestSpecification.PartExecuteDelay
 
 == Spring/Properties Integration
 
