@@ -53,7 +53,18 @@ The time in milliseconds to delay before starting _this part_ of the test specif
 nz.ac.auckland.morc.specification.OrchestratedTestSpecification.PartExecuteDelay
 
 == Spring/Properties Integration
+It is often useful to use external properties files to reference variables that may vary between environments. We can use properties in the Camel URI with +{{someprop}}+, e.g. +syncTest("some test","{{endpoint.uri}}")+, and overriding the method +getPropertiesLocation()+ in the test, e.g.
+[source,java]
+@Override
+public String getPropertiesLocation() {
+    return "classpath:someprops.properties";
+}
 
+Where _someprops.properties_ would be on the classpath. It is also possible to refer to files with the +file:+ prefix. We would set the contents of the properties file to something like:
+[source,java]
+endpoint.uri=http://echo.jsontest.com/foo/baz
+
+meaning we can change the endpoint target without having to change our targets without having to recompile code.
 
 
 == Mock Feed Preprocessor
