@@ -20,7 +20,9 @@ When specifying multiple processors and predicates it useful to think about this
 == Expect Exception Responses
 By default no exceptions are expected back from a target endpoint, even if an Exception predicate is used. By using +expectsException()+ *all* responses back from the endpoint are expected to be exceptional. An example is: 
 [source,java]
-syncExpectation(...).expectsException().expectedResponse(exception(IOException.class,"Connection Failed"))
+syncExpectation(...)
+    .expectsException()
+    .expectedResponse(exception(IOException.class,"Connection Failed"))
 
 with further examples on the Predicates page. This usually only makes sense in a synchronous expectation, and if you wish to receive multiple messages with only some exceptional then splitting the test into multiple parts is easiest.
 
