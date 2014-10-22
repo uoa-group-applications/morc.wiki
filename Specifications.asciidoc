@@ -41,8 +41,7 @@ The call to +addPart(...)+ acts as a demarcation for the next part, by default t
 [source,java]
 syncTest("Simple Echo Test", "http://echo.jsontest.com/foo/baz")
         .expectedResponseBody(json("{ \"foo\":\"baz\" }"))
-        .addPart("http://echo.jsontest.com/baz/foo",asyncTest())
-            .expectedResponseBody(json("{ \"baz\":\"foo\" }"));
+        .addPart("http://echo.jsontest.com/baz/foo",asyncTest());
 
 would act as an asynchronous specification for the second part.
 
