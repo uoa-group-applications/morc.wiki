@@ -61,7 +61,7 @@ public String getPropertiesLocation() {
 }
 
 Where _someprops.properties_ would be on the classpath. It is also possible to refer to files with the +file:+ prefix. We would set the contents of the properties file to something like:
-[source,java]
+[source]
 endpoint.uri=http://echo.jsontest.com/foo/baz
 
 meaning we can change the endpoint target without having to recompile code.
