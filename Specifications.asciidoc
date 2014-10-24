@@ -14,11 +14,14 @@ As with mock expectations, a specification is composed of a number processors (r
 
 == Ordering of Mock Expectations
 One of the more difficult concepts to understand in +morc+, and indeed asynchronous programming, is the impact of ordering across multiple endpoints on the success of a test. As already described in the expectations page there are three inter-expectation ordering types:
+
 * +total()+: messages arrive to expectations in strict/defined ordering
 * +partial()+: messages arrive to expectations at the point they are defined, or after
 * +none()+: messages arrive to expectations in any order to the endpoints
 
-It is also possible to specify intra-ordering within a single endpoint by setting +.endpointNotOrdered()+ on the expectation endpoint.
+It is also possible to specify intra-ordering within a single endpoint by setting +.endpointNotOrdered()+ on the expectation endpoint. 
+
+
 
 
 
