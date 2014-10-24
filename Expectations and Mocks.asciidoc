@@ -134,7 +134,7 @@ When working with multiple expectations on different endpoints it is often the c
 
 These are described in further detail on the specifications page, with examples. We note that *total* is the default ordering type, except for asynchronous endpoints which force *partial* ordering. Furthermore the ordering for each expectation to the same endpoint must be the same otherwise an exception will be thrown by the test builder.
 
-By default predicates for an expectation are validated in the order they are specified, however it is possible to disable this by specifying +.isEndpointOrdered()+ during expectation definition. Like with ordering above this must be the same for every expectation on the same endpoint.
+By default predicates for an expectation are validated in the order they are specified, however it is possible to disable this by specifying +.endpointNotOrdered()+ during expectation definition. Like with ordering above this must be the same for every expectation on the same endpoint.
 
 == Assertion Times
 Because some mocks operate on an asynchronous basis it is often important to dictate how long we expect to wait for a message to arrive before deciding a test has succeeded (or failed), and there are a number of timing values we can adjust in order to ensure our mocks remain receiving messages for a suitable period of time, including:
