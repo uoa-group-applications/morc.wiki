@@ -27,7 +27,7 @@ addExpectation(syncExpectation("S").expectedBody(text("S1")).responseBody("1")).
 .addExpectation(asyncExpectation("A").expectedMessage(text("A1")))
 .addExpectation(syncExpectations("S").expectedBody(text("S2")).responseBody("2"))
 
-Remembering that asyncExpectation and syncExpectation are implicitly +partial+ and +total+ ordered respectively, then the following message arrival orderings are valid:
+Remembering that +asyncExpectation+ and +syncExpectation+ are implicitly +partial+ and +total+ ordered respectively, then the following message arrival orderings are valid:
 
 * _S1->S,A1->A,S2->S_ -- messages arrive to the endpoints in the total order specified
 * _S1->S,S2->S,A1->A_ -- the asynchronous message arrives after it is specified, presumably due to a delay in the asynchronous messaging
