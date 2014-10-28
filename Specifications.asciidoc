@@ -19,7 +19,23 @@ One of the more difficult concepts to understand in +morc+, and indeed asynchron
 * +partial()+: messages arrive to expectations at the point they are defined, or after
 * +none()+: messages arrive to expectations in any order to the endpoints
 
-It is also possible to specify intra-ordering within a single endpoint by setting +.endpointNotOrdered()+ on the expectation endpoint. 
+It is also possible to specify intra-ordering within a single endpoint by setting +.endpointNotOrdered()+ on the expectation endpoint.
+
+A few examples are probably the easiest way to describe this; let us assume we have two endpoints S and A that are synchronous and asynchronous respectively. If we set the ordering of expectations as:
+[source,java]
+addExpectation(syncExpectation("S").expectedBody(text("S1")).responseBody("1")).
+.addExpectation(asyncExpectation("A").expectedMessage(text("A1")))
+.addExpectation(syncExpectations("S").expectedBody(text("S2")).responseBody("2"))
+
+Then the following message arrival orderings are valid:
+
+* _S1->S,A1->A,S2->S_ - messages arrive to the endpoints in the total order specified
+* _S1->S,S2->S,A1->A_ - the asynchronous message arrives after it is specified
+
+While the following message arrival orderings are invalid:
+
+* _S2->S,A1->A,S1->S_ - _S2_ arrives to _S_ before _S1_
+* _A1->A,S1->S,S2->S_ - _A1_ arrives to endpoint _A_ before it is defined (it should arrive after the call to endpoint _S_)
 
 
 
