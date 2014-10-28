@@ -46,6 +46,7 @@ addExpectation(syncExpectation("S").expectedBody(text("S1")).responseBody("1")).
 .addExpectation(syncExpectations("S").expectedBody(text("S2")).responseBody("2"))
 
 Then the following orderings would be valid:
+
 * _S1->S,A1->A,Y1->Y,X1->X,S2->S_ -- the exact ordering specified above is valid
 * _S1->S,Y1->Y,A1->A,X1->X,S2->S_ -- _Y1_ can arrive at _Y_ before _A1_ to _A_ but must occur after _S1_ to _S_ because messages may be delayed for whatever reason and can arrive in any order while still being valid, but must still be relative to the +total+ expectations
 
