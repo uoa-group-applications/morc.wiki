@@ -13,7 +13,7 @@ As with mock expectations, a specification is composed of a number processors (r
 === Async
 
 == Ordering of Mock Expectations
-One of the more difficult concepts to understand in +morc+, and indeed asynchronous programming, is the impact of ordering across multiple endpoints on the success of a test. As already described in the expectations page there are three inter-expectation ordering types:
+One of the more difficult concepts to understand in +morc+, and indeed asynchronous programming, is the impact of ordering across multiple endpoint expectations on the success of a test. As already described in the expectations page there are three inter-expectation ordering types:
 
 * +total()+: messages arrive to expectations in strict/defined ordering
 * +partial()+: messages arrive to expectations at the point they are defined, or after
