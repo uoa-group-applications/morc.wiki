@@ -2,139 +2,121 @@
 :toc:
 :toc-placement: preamble
 
-In +morc+ a http://en.wikipedia.org/wiki/Mock_object[mock] is a service that consists of a set of expectations (Predicates) on the data it expects to receive (or state it should be in) and a set of response data (Processors) to mimic a real instance of this service. In this section we will expand on the different types of mocks/expectations that exist in +morc+, how they can be used in a variety of use-cases, and finally how developers can extend +morc+ to create their own custom expectations.
+In +morc+ a http://en.wikipedia.org/wiki/Mock_object[mock] is a service that consists of a set of expectations (Predicates) on the data it expects to receive (or state it should be in) and a set of response data (Processors) to mimic a real instance of this service. In this section we will expand on the different types of mocks/expectations that exist in +morc+, how they can be used in a variety of use-cases.
 
 == Types
 As already described, the canonical form of a mock is a collection of predicates and processors to set an expectation for calls to a service. The types described below are part of the DSL and provide syntactic sugar around creating an expectation with the specific requirements.
 
-=== asyncExpectation
-An asynchronous expectation (mock) need only provide a series of predicates around what exchange/message we expect to receive on an endpoint; it doesn't make sense to provide any processors here because it is unlikely that any further processing will be needed to assist the unit under testing. You would usually specify an asynchronous transport in the URI (JMS, SEDA, etc.) and then +expectedBody(...)+ and +expectedHeaders(...)+. For example, if we have a JMS message that we expect to contain a certain body and headers then the expectation definition:
+=== asyncMock
+An asynchronous mock need only provide a series of predicates around what exchange/message we expect to receive on an endpoint; it doesn't make sense to provide any processors here because it is unlikely that any further processing will be needed to assist the unit under testing. You would usually specify an asynchronous transport in the URI (JMS, SEDA, etc.) and then +expectation(...)+. For example, if we have a JMS message that we expect to contain a certain body and headers then the expectation definition:
 [source,java]
 asyncExpectation("jms:somequeue")
-    .expectedBody(text("foo"))
-    .expectedHeaders(headers(header("foo","baz")))
+    .expectation(text("foo"),headers(header("foo","baz")))
 
-will expect a total of 1 exchange on the topic with the body and headers as described. There is a 1-1 matching between body and headers in the context of expecting multiple messages meaning the list from +expectedBody+ is combined internally with the list for +expectedHeaders+. For example, if we were to specify:
+Please note that asynchronous mocks defaults to +partial()+ ordering, and only supports +partial()+ and +none()+ ordering (see details below, and also link:Specifications[Specifications]).
+
+If multiple messages are expected of the same form then the +expectationMultiplier+ method can be used, e.g.:
 [source,java]
-asyncExpectation("jms:somequeue")
-    .expectedBody(text("1"),text("2"),text("3"))
-    .expectedHeaders(headers(header("a","b")),headers(header("c","d")))
+asycnExpectation("jms:somequeue")
+	.expectationMultiplier(3,text("foo"),headers(header("foo","baz")))
 
-Then a total of 3 messages will be expected, with the first message having body +1+ and header +a+, the second having body +2+ and header +c+, and the third expecting only the body +3+. We continue the discussion of multiple message expectations (and responses) below.
+will expect the same message with body `foo' and corresponding headers three separate times.
 
-Please note that asynchronous expectations defaults to +partial()+ ordering, and only supports +partial()+ and +none()+ ordering (see details below, and also link:Specifications[Specifications]).
-
-=== syncExpectation
-Like an asynchronous specification/mock, a synchronous specification/mock expects certain exchanges, but also uses processors to provide a canned response back to the caller. This comes in the form of +responseBody(...)+ and +responseHeaders(...)+; if we want to return multiple response bodies and headers back to the client then we could create the following expectation:
+=== syncMock
+Like an asynchronous mock, a synchronous mock expects certain exchanges, but also uses processors to provide a canned response back to the caller. This comes in the form of +response(...)+; if we want to return multiple response bodies and headers back to the client then we could create the following mock:
 [source,java]
-syncExpectation("http://0.0.0.0:8080/foo")
-    .expectedBody(text("1"),text("2"),text("3"))
-    .expectedHeaders(headers(header("a","b")),headers(header("c","d")))
-    .responseBody(text("a"),text("b"),text("c"))
-    .responseHeaders(headers(headers("1","1")),headers(header("2","3")))
+syncMock("http://0.0.0.0:8080/foo")
+    .expectation(text("1"),headers(header("a","b")))
+    .expectation(text("2"),headers(header("c","d")))
+    .expectation(text("3"))
+    .response(text("a"),headers(header("1","1")))
+    .response(text("b"),headers(header("2","3")))
+    .response(text("c"))
 
-This will have the same incoming requirements as the asynchronous expectation described earlier, however it will provide three response bodies (+a+,+b+, and +c+), and the headers +1+, +2+ for the first two messages respectively. This means that response bodies and headers match as a list of processors like predicates.
+This will have the same incoming requirements as the asynchronous mock described earlier, however it will provide three response bodies (+a+,+b+, and +c+), and the headers +1+, +2+ for the first two messages respectively.
 
-=== unreceivedExpectation
-If we want to be sure that the integration unit under testing doesn't call a particular service then we can use +unreceivedExpectation(...)+. Let us assume that we are testing a particular error case for an orchestration service, and we want to be sure that the final endpoint in the process isn't called then an expectation could be created as:
+As with asyncMock you can specify repeated mocks using +expectationMultiplier+, and in addition the +responseMultiplier+ method similarly returns the same message back to the caller, e.g.:
 [source,java]
-addExpectation(unreceivedExpectation("http://0.0.0.0:8080/finalStep"))
+syncMock("http://0.0.0.0:8080/foo")
+    .responseMultiplier(3,text("a"))
 
-Because we don't expect to receive any messages from this endpoint it follows that we cannot create any predicates or processors on this expectation/mock.
+would return the body `a' three times.
 
-=== httpErrorExpectation
-This expectation is for services that are expected to return non-2xx error codes back to the client; this is useful for testing how a unit under testing behaves when an error occurs. A simple expectation to return HTTP 503  (Service Unavailable) back to the client is as follows:
+=== unreceivedMock
+If we want to be sure that the integration unit under testing doesn't call a particular service then we can use +unreceivedMock(...)+. Let us assume that we are testing a particular error case for an orchestration service, and we want to be sure that the final endpoint in the process isn't called then a mock  could be created as:
 [source,java]
-addExpectation(httpErrorExpectation("http://0.0.0.0/service")
-    .statusCode(503)
-    .expectedBody(text("1")))
+unreceivedMock("http://0.0.0.0:8080/finalStep")
 
-If no status code is provided then the default will be 500 (Internal Server Error). This expectation also applies to *every* message that is associated with it meaning if we have 2 +expectedBody+ values then 503 will be returned for both.
+Because we don't expect to receive any messages from this endpoint it follows that we cannot create any predicates or processors on this mock.
 
-=== soapFaultExpectation
-This is much like +httpErrorExpectation+ but instead returns SOAP Faults back with help from CXF, and can be specified in the responseBody:
+== Lenient Mocks (stubs)
+In some cases we are interested in providing responses back to a calling client without validating behaviour, that is, we want a mock to effectively act as a _stub_. In +morc+ these mocks are termed as +lenient+. For example a +lenient()+ mock with a set of responses would be declared as:
 [source,java]
-addExpectation(soapFaultExpectation("cxf:http://localhost:8092/targetWS?wsdlURL=data/PingService.wsdl")
-    .responseBody(soapFault(SOAPFAULT_SERVER, 
-                            "Pretend Fault", 
-                            xml("<detail><foo/></detail>"))))
-
-Further details on +soapFault+ can be found on the link:Resources[Resources] page.
-
-=== exceptionExpectation
-In some instances we want to return a Java exception as part of the exchange response, and this can be achieved as follows:
-[source,java]
-addExpectation(exceptionExpectation("jms:queue")
-    .exception(new IOException("connection problem"))
-    .expectedBody(text("1"))
-
-As with +soapFaultExpectation+ this will return the exception with each body, if needed you can string together multiple expectations for the same endpoint in order to provide both standard and exceptional responses (see the  link:Specifications[Specifications] page). We have found this useful for ensuring JMS messages transactions are handled correctly (we can ensure the number of retries is correct, and also add an expectation on a dead letter queue if necessary).
-
-== lenient (stubs)
-In some cases we are interested in providing responses back to a calling client without validating behaviour, that is, we want an expectation to effectively act as a _stub_. In +morc+ these expectations are termed as +lenient+. For example a +lenient()+ expectation with a set of responses would be declared as:
-[source,java]
-addExpectation(syncExpectation("http://0.0.0.0/message")
+addMock(syncMock("http://0.0.0.0/message")
     .lenient()
-    .responseBody(text("a"),text("b"))
+    .response(text("a")).response(text("b"))
 
 And this would cycle through returning response bodies +a+ and +b+. It makes sense that any predicates specified as part of this declaration will be ignored. This is also a good time to make use of the +matchedResponse+ processor, e.g.
 [source,java]
-addExpectation(syncExpectation("http://0.0.0.0/message")
+addMock(syncMock("http://0.0.0.0/message")
     .lenient()
-    .responseBody(matchedResponse(answer(text("a"),text("A")),
+    .response(matchedResponse(answer(text("a"),text("A")),
                         answer(text("b"),text("B"))))
 
 Would provide the response +A+ and +B+ to +a+ and +b+ respectively (anything else would not be processed), see link:Processors[Processors] for further details.
 
-Advanced users can dictate a predicate to decide when messages should be treated as lenient, and when they should be not. For example, if we decide that the message body +a+ should be treated leniently (i.e. as a stub, where we can receive many messages without concern for their order and number), and that we expect exactly one +b+ message then we could define the following set of expectations:
+Advanced users can dictate a predicate to decide when messages should be treated as lenient, and when they should be not. For example, if we decide that the message body +a+ should be treated leniently (i.e. as a stub, where we can receive many messages without concern for their order and number), and that we expect exactly one +b+ message then we could define the following set of mocks:
 [source,java]
-addExpectation(syncExpectation("http://0.0.0.0/message")
+addMock(syncMock("http://0.0.0.0/message")
     .lenient(text("a"))
-    .responseBody(text("A")))
-.addExpectation(syncExpectation("http://0.0.0.0/message")
-    .expectedBody(text("b"))
-    .responseBody(text("B")))
+    .response(text("A")))
+.addMock(syncMock("http://0.0.0.0/message")
+    .expectation(text("b"))
+    .response(text("B")))
 
-Further details about specifying multiple expectations for the same endpoint URI are described in detail below. We also note that since +lenient+ accepts any predicate it is feasible to specify complex and dynamic behaviour, and refer the reader to the link:Predicates[Predicates] page.
+Further details about specifying multiple mocks for the same endpoint URI are described in detail below. We also note that since +lenient+ accepts any predicate it is feasible to specify complex and dynamic behaviour, and refer the reader to the link:Predicates[Predicates] page.
 
-Earlier we described that, by default, a +lenient+ processor will cycle through the provided processor. It is possible to override this by extending the class +MockDefinition.LenientProcessor+. (todo).
+Earlier we described that, by default, a +lenient+ processor will cycle through the provided processors. It is possible to override this by extending the class +SelectorProcessor+. An implementation that randomly picks a processor is included and can be specified as:
+[source,java]
+addMock(syncMock("http://0.0.0.0/message")
+    .lenient().lenientProcessor(randomSelector())
 
-When you mark an endpoint expectation as lenient then you must keep in mind that any other expectations for the same endpoint (see below) cannot also be marked as lenient.
+When you mark an endpoint mock as lenient then you must keep in mind that any other mocks for the same endpoint (see below) cannot also be marked as lenient.
 
 == Multiple mock definitions for the same endpoint
-As alluded to earlier it is possible to declare multiple expectations for the same endpoint within the same test specification: this enables us to validate the ordering of received exchanges between multiple messages over multiple endpoints, and is discussed in further detail on the link:Specifications[Specifications] page. For example the definition:
+As alluded to earlier it is possible to declare multiple mocks for the same endpoint within the same test specification: this enables us to validate the ordering of received exchanges between multiple messages over multiple endpoints, and is discussed in further detail on the link:Specifications[Specifications] page. For example the definition:
 [source,java]
-addExpectation(syncExpectation("http://localhost:8080/a")
-					.expectBody(text("a"))
-					.responseBody(text("A")))
-.addExpectation(syncExpectation("http://localhost:8080/b")
-					.expectBody(text("b"))
-					.responseBody(text("B")))
-.addExpectation(syncExpectation("http://localhost:8080/a")
-					.expectBody(text("A"))
-					.responseBody(text("a")))
+addMock(syncMock("http://localhost:8080/a")
+					.expectation(text("a"))
+					.response(text("A")))
+.addMock(syncMock("http://localhost:8080/b")
+					.expectation(text("b"))
+					.response(text("B")))
+.addMock(syncMock("http://localhost:8080/a")
+					.expectation(text("A"))
+					.response(text("a")))
 
-would expect three messages to endpoints +/a+ and +/b+ with the ordering as defined above. Because of this capability there are some things to consider when using multiple expectations including:
+would expect three messages to endpoints +/a+ and +/b+ with the ordering as defined above. Because of this capability there are some things to consider when using multiple mocks including:
 
-* Only one expectation for an endpoint can be marked as lenient
-* The endpoint ordering and ordering type must match for each expectation
-* The _minimalResultWaitTime_ and _reassertionPeriod_ will be used from the first expectation definition for an endpoint; subsequent settings will be ignored
+* Only one mock for an endpoint can be marked as lenient
+* The endpoint ordering and ordering type must match for each mock
+* The _minimalResultWaitTime_ and _reassertionPeriod_ will be used from the first mock definition for an endpoint; subsequent settings will be ignored
 
 == Working with Multiple Predicates and Processors
-We've seen earlier that there are several ways to add multiple processors and predicates for an endpoint, and because of this we need to be careful of some of the subtleties associated with this. When thinking about how this is handled we should think of a list of predicates/processors, where each item in the list has a set of predicates/processors (MultiPredicate/MultiProcessor) associated with it. When using +expectedBody+/+responseBody+ and +expectedHeaders+/+responseHeaders+ we've seen that the two will be matched up for each predicate/processor. If we use +addPredicate(Processor)+/+addProcessor(Predicate)+ then these will be added to the end of the list of predicates/processors, and not matched up with any other predicate/processor *unless* we have specified an index as part of this. For example, +addPredicate(5,Predicate)+/+addProcessor(5,Processor)+ will add the predicate/processor to the set of processors for index 5 (expected message, response processor 6). We note that specifying an index will pad out the list to meet this requirement so +addProcessor(5,Processor)+ will ensure a list of 6 processors is made, where the first 5 processors do no processing at all. If you specify more processors than predicates in a particular expectation then the remaining processors will be discarded (so as to not affect the next possible declaration of an expectation for this endpoint).
+We've seen earlier that there are several ways to add multiple processors and predicates for an endpoint, and because of this we need to be careful of some of the subtleties associated with this. When thinking about how this is handled we should think of a list of predicates/processors, where each item in the list has a set of predicates/processors (MultiPredicate/MultiProcessor) associated with it. If we use +addPredicate(Processor)+/+addProcessor(Predicate)+ then these will be added to the end of the list of predicates/processors, and not matched up with any other predicate/processor *unless* we have specified an index as part of this. For example, +addPredicate(5,Predicate)+/+addProcessor(5,Processor)+ will add the predicate/processor to the set of processors for index 5 (expected message, response processor 6). We note that specifying an index will pad out the list to meet this requirement so +addProcessor(5,Processor)+ will ensure a list of 6 processors is made, where the first 5 processors do no processing at all. If you specify more processors than predicates in a particular mock then the remaining processors will be discarded (so as to not affect the next possible declaration of an mock for this endpoint).
 
-Adding to this 'list' of predicates effectively sets the _expected message count_, that is the number of messages this particular expectation expects to receive. We can specify this explicitly if we are only interested in confirming the incoming messages without caring for their contents. For example setting +.expectedMessageCount(5)+ would ensure 5 messages arrived as part of an expectation; internally we are forming a list of predicates of size 5, although each item in this list contains an empty set of predicates to verify an exchange.
+Adding to this 'list' of predicates effectively sets the _expected message count_, that is the number of messages this particular mock expects to receive. We can specify this explicitly if we are only interested in confirming the incoming messages without caring for their contents. For example setting +.expectedMessageCount(5)+ would ensure 5 messages arrived as part of a mock; internally we are forming a list of predicates of size 5, although each item in this list contains an empty set of predicates to verify an exchange.
 
 == Ordering
-When working with multiple expectations on different endpoints it is often the case that you want to test the relative arrival of messages, and this relativity can vary depending on the type of messaging. For example _total_ ordering expects messages to arrive in the exact order specified which is useful for synchronous request/responses messages, while _partial_ ordering expects the message at a point after it is defined which is useful for asynchronous messages that might arrive at an undefined point in the future. Finally it is possible to not care at ordering *between* endpoints with _no_ ordering. These are defined for an expectation as follows:
+When working with multiple mocks on different endpoints it is often the case that you want to test the relative arrival of messages, and this relativity can vary depending on the type of messaging. For example _total_ ordering expects messages to arrive in the exact order specified which is useful for synchronous request/responses messages, while _partial_ ordering expects the message at a point after it is defined which is useful for asynchronous messages that might arrive at an undefined point in the future. Finally it is possible to not care at ordering *between* endpoints with _no_ ordering. These are defined for an mock as follows:
 
 * *total*: +.ordering(totalOrdering())+
 * *partial*: +.ordering(partialOrdering())+
 * *no*: +.ordering(noOrdering())+
 
-These are described in further detail on the specifications page, with examples. We note that *total* is the default ordering type, except for asynchronous endpoints which force *partial* ordering. Furthermore the ordering for each expectation to the same endpoint must be the same otherwise an exception will be thrown by the test builder.
+These are described in further detail on the specifications page, with examples. We note that *total* is the default ordering type, except for asynchronous endpoints which force *partial* ordering. Furthermore the ordering for each mock to the same endpoint must be the same otherwise an exception will be thrown by the test builder.
 
-By default predicates for an expectation are validated in the order they are specified, however it is possible to disable this by specifying +.endpointNotOrdered()+ during expectation definition. Like with ordering above this must be the same for every expectation on the same endpoint.
+By default predicates for a mock are validated in the order they are specified, however it is possible to disable this by specifying +.endpointNotOrdered()+ during mock definition. Like with ordering above this must be the same for every mock on the same endpoint.
 
 == Assertion Times
 Because some mocks operate on an asynchronous basis it is often important to dictate how long we expect to wait for a message to arrive before deciding a test has succeeded (or failed), and there are a number of timing values we can adjust in order to ensure our mocks remain receiving messages for a suitable period of time, including:
@@ -145,7 +127,7 @@ Because some mocks operate on an asynchronous basis it is often important to dic
 
 Internally +morc+ calculates the time from test start to predicate validation as +minimalResultWaitTime + messageResultWaitTime * expectedMessageCount+. This means if we have an mock endpoint with the default 10s +minimalResultWaitTime+ and 1s +messageResultWaitTime+ then with 5 expected messages we can expect to wait 15s from test start until mock endpoint predicate validation.
 
-Please be aware that if you specify more than one expectation for the same endpoint then the first set of timings will be used, with the remainder ignored and a warning logged.
+Please be aware that if you specify more than one mock for the same endpoint then the first set of timings will be used, with the remainder ignored and a warning logged.
 
 == Mock Feed Processor
 Internally before an incoming exchange is passed in for validation we have the option of specifying a 'pre-processor' which is effectively a Camel Processor that you can use to modify an exchange in some way. This can specified using +mockFeedPreprocessor(Processor p)+ as part of the definition.
@@ -156,4 +138,4 @@ Internally before an incoming exchange is passed in for validation we have the o
 * *CxfEndpointOverride*: this class ensures we set the data format to _PAYLOAD_ and also that Jetty doesn't close the port between tests
 * *UrlConnectionOverride*: this simply disables HTTP keep alive between tests as this confuses some application servers
 
-Adding your own endpoint override is as simple as implementing the +EndpointOverride+ interface and adding this to an expectation with +.addEndpointOverride(endpointOverride)+. Of course, it is necessary to have an understanding of Camel endpoints first.
+Adding your own endpoint override is as simple as implementing the +EndpointOverride+ interface and adding this to an mock with +.addEndpointOverride(endpointOverride)+. Of course, it is necessary to have an understanding of Camel endpoints first.

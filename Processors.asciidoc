@@ -4,7 +4,7 @@
 
 A http://camel.apache.org/processor.html[Processor] takes a message exchange and changes it in some way. Usually this is to set the message body/headers in a request to a target system, or the response back to the client, but it more powerful in that we can make other changes to requests or responses such as specifying that a fault condition has occurred. 
 
-Under the link:../Resources[Resources] section we have defined a set of resource references like +xml+, +text+, and +json+ that are handled internally by the DSL as processors (by wrapping them with a Body Processor, or a Headers Processor), and we won't be detailing these individually any further in this section. Rather we will provide more details on additional processors useful for test cases, and further expose the inner workings of the relationship between Test Resources such as +xml+ and processors. We should also note that the way multiple processors are handled by specifications and expectations requires careful consideration, and refer the reader to the appropriate sections.
+Under the link:../Resources[Resources] section we have defined a set of resource references like +xml+, +text+, and +json+ that are handled internally by the DSL as processors, and we won't be detailing these individually any further in this section. Rather we will provide more details on additional processors useful for test cases, and further expose the inner workings of the relationship between Test Resources such as +xml+ and processors. We should also note that the way multiple processors are handled by specifications and mocks requires careful consideration, and refer the reader to the appropriate sections.
 
 In most cases you will use the included and documented processors and resources, but advanced users will probably want to write their own and we direct them to the Developer Guide below for further details.
 
@@ -12,17 +12,15 @@ In most cases you will use the included and documented processors and resources,
 These are the set of processors that you access through the standard DSL mechanisms, and the ones most users are likely to interact with.
 
 === delay
-This processor simple sends the thread to sleep for the specified amount of time (in milliseconds): this is useful if you want to simulate a slow response expectation. For example if we have three responses for an expectation that we want to delay by 2000ms then we can do the following:
+This processor simple sends the thread to sleep for the specified amount of time (in milliseconds): this is useful if you want to simulate a slow response. For example if we have three responses for an expectation that we want to delay by 2000ms then we can do the following:
 [source]
-syncExpectation(...).responseBody(text("a"),text("b"),text("c"))
+syncMock(...).response(text("a")).response(text("b")).response(text("c"))
     .addRepeatedProcessor(delay(2000))
-
-Internally this uses a +MultiProcessor+ to combine each response body with a delay (sleep) processor. This processor is also useful on specifications as you can introduce a delay when sending multiple requests/messages.
 
 === matchedResponse
 A +matchedResponse+ allows you to specify the response message for an incoming request based on some predicate. This is useful if you have a +lenient()+ mock (stub), or a mock where the order of requests is unimportant (+noOrdering()+). For example if we have a mock with no expectations, i.e. a stub, and we wish for an incoming request message of "a" to have response "A", and request "b" to have response "B" then we can create such a processor as:
 [source]
-syncExpectation(...).lenient().addPredicates(
+syncMock(...).lenient().addPredicates(
 	matchedResponse(answer(text("a"),text("A")),
 			answer(text("b"),text("B")))))
 
@@ -31,22 +29,16 @@ This means that the appropriate response is provided independent of the request 
 == Internal Processors
 These are the processors used internally, and described here for advanced users.
 
-=== BodyProcessor
-The +BodyProcessor+ is used internally by the DSL in the +responseBody(...)+, +requestBody(...)+, etc. methods to wrap a +TestResource+ (of a particular type). When the exchange arrives to be processed, the +TestResource.getValue()+ operation is called to set the Exchange's _In_ body.
-
-=== HeadersProcessor
-Like with the +BodyProcessor+, the +HeadersProcessor+ is used by the DSL +responseHeaders(...)+, +requestHeaders(...)+, etc. methods to wrap the TestResource (of generics type Map<String,Object>). The exchange's _In_ headers are set during processing.
-
 === MultiProcessor
-Both test specifications and expectations accept a number of processors that are applied to a single exchange; these processors are aggregated into a single +MultiProcessor+, that itself processes all of these when needed. This is implicit to the DSL, and further details can be found on other pages but can be demonstrated as:
+Both test specifications and mocks accept a number of processors that are applied to a single exchange; these processors are aggregated into a single +MultiProcessor+, that itself processes all of these when needed. This is implicit to the DSL, and further details can be found on other pages but can be demonstrated as:
 [source]
-requestBody(text("a"),text("b"))
+request(text("a")).request(text("b"))
     .addProcessor(0,delay(1000)).addProcessor(1,delay(2000))
 
-Which would internally result in two +MultiProcessor+ instances, one would contain processors +(text("a"),delay(1000))+, and the other +(text("b"),delay(2000))+. This is because we would implicitly be creating multiple processors through the +text+ +requestBody+ call, and then explicitly adding additional processors to each of these by specifying the index.
+Which would internally result in two +MultiProcessor+ instances, one would contain processors +(text("a"),delay(1000))+, and the other +(text("b"),delay(2000))+. This is because we would implicitly be creating multiple processors through the +text+ +request+ call, and then explicitly adding additional processors to each of these by specifying the index.
 
 == Developer Guide
-Writing your own processors is useful if you want to create dynamic behaviour for a request or response that goes above and beyond what is offered by the standard processors and test resources. It is highly recommended that you have a decent understanding http://camel.apache.org/exchange.html[Camel Exchanges] first, however a straight-forward instantiation of an anonymous class Processor is the easiest way to get started. For example, to return a current UNIX Epoch timestamp to a caller in the response body can be achieved with the following addition to a +syncExpectation+:
+Writing your own processors is useful if you want to create dynamic behaviour for a request or response that goes above and beyond what is offered by the standard processors and test resources. It is highly recommended that you have a decent understanding http://camel.apache.org/exchange.html[Camel Exchanges] first, however a straight-forward instantiation of an anonymous class Processor is the easiest way to get started. For example, to return a current UNIX Epoch timestamp to a caller in the response body can be achieved with the following addition to a +syncMock+:
 [source, java]
 addProcessors(new Processor() {
     @Override

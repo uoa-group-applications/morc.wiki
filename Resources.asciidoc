@@ -4,33 +4,19 @@
 
 Test Resources are used to define a piece of data for a test specification, they are consumed by the specification as part of a test input, response, or form a predicate for an expectation. 
 
-You may note the use of the word 'implicit' preceding the word processor throughout this section: this is here because the DSL will take anything that implements +nz.ac.auckland.morc.resource.TestResource+ and wrap it as a processor that sets the exchange body (or headers). This distinction is typically only important if you want to write your own Test Resource class.
-
-== Referencing External Resources
-There are a number of convenience methods available in the DSL that allow you to feed external data into test resources for use as predicates or processors.
-
-=== classpath
-+classpath(String path)+ returns a URI reference to a file on the program's classpath. This URI can then be used by a +StaticTestResource+ (e.g. +xml+, +text+, +json+). If you are using the standard Maven structure then you would typically place files under +/src/test/resources+, e.g. +/src/test/resources/foo.xml+ and refer to it as +classpath("/foo.xml")+. A complete example would be +xml(classpath("/foo.xml"))+ which would return an XML Test Resource capable of acting as either a body (implicit) processor or predicate.
- 
-=== file
-+file(String path)+ returns a Java File reference -- this is usually relative to where the program is running. As with +classpath+ this can then be used as part of a +StaticTestResource+. An example is +xml(file("c:/foo.xml"))+ which would return an XML Test Resource containing the contents of +C:/foo.xml+ for use as a body (implicit) processor or predicate.
-
-=== dir
-+dir(String antPattern)+ allows you to specify http://docs.spring.io/spring-framework/docs/2.5.x/api/org/springframework/core/io/support/PathMatchingResourcePatternResolver.html[Spring/Ant-style] patterns to retrieve a collection of external resources. This is especially useful if you have a series of input files in a directory that you want to send one-by-one as a single test case. For example +xml(dir("inputs/*.xml"))+ will create an XML Test Resource for each file in the classpath-relative directory +/inputs+ -- useable either as a predicate or a (implicit) processor.
-
 == Resource Types
 Using the above resource references, or standard Strings we can then create a number of Test Resources that can be used as predicates or processors for test specifications.
 
 === text
-This is a simple text resource that can accept a standard String input +text("foo")+ or one of the external references above. It acts as both a (implicit) processor (setting the body of the exchange) or a predicate (validating that the incoming body is the same as the text value using +String.equals+).
+This is a simple text resource that can accept a standard String input +text("foo")+ or one of the external references above. It acts as both a processor (setting the body of the exchange) or a predicate (validating that the incoming body is the same as the text value using +String.equals+).
 
 === xml
-This test resource loads in XML as a Document and can accept a standard String input +xml("<foo>baz</foo>")+ or one of the external references above. It acts as both a (implicit) processor (setting the body of the exchange) or a predicate (validating that the incoming body is the same as the XML value using XMLUnit for comparison).
+This test resource loads in XML as a Document and can accept a standard String input +xml("<foo>baz</foo>")+ or one of the external references above. It acts as both a processor (setting the body of the exchange) or a predicate (validating that the incoming body is the same as the XML value using XMLUnit for comparison).
 
 It is possible to override some of the XML processing details by overriding +nz.ac.auckland.morc.utility.XmlUtilities+ and using the +setXmlUtilities+ method. Furthermore the XMLUnit defaults can be overridden by overriding the method +configureXmlUnit()+ in your +MorcTestBuilder+ implementation.
 
 === json
-This test resource loads in JSON strings and can accept a standard String input +json("{ \"foo\":\"baz\" }")+ or one of the external references above. It acts as both a (implicit) processor (setting the body of the exchange) or a predicate (validating the incoming body is the same JSON value using the Jackson JSON library for comparison).
+This test resource loads in JSON strings and can accept a standard String input +json("{ \"foo\":\"baz\" }")+ or one of the external references above. It acts as both a processor (setting the body of the exchange) or a predicate (validating the incoming body is the same JSON value using the Jackson JSON library for comparison).
 
 === headers
 This test resource loads in key value pairs and allows specification of these pairs in the DSL as +headers(header("foo","baz"),header("a","b"))+ or as an external resource above, which is expected to be in a standard properties format:
@@ -38,7 +24,47 @@ This test resource loads in key value pairs and allows specification of these pa
 foo=baz
 a=b
 
-The HeadersTestResource class is unlike the earlier test resources in that it does not itself validate headers but rather delegates this to another predicate. However the DSL hides this away by creating a predicate as part of specifying expected headers, e.g. +expectedHeaders(headers(header("foo","baz"),header("a","b")))+ will ensure the headers +foo+ and +a+ of the received exchange are set to the expected value using the Object's +equals+ operation (in this case it would be +String.equals+).
+Comparisons for expectations (predicates) are using the Object equals method, and only specified headers are checked: any addition headers provided will be ignored.
+
+=== httpResponse
+The HTTP Response resource provides a mechanism for returning particular response to a caller (processor) or validating that an HTTP response is as expected (predicate). If we wish to validate that HTTP Status 200 is returned then we can use the following:
+[source,java]
+expectation(httpResponse())
+
+If we want to return or validate a particular HTTP status code, e.g. 203:
+[source,java]
+expectation(httpResponse(203))
+...
+response(httpResponse(203))
+
+We can also include a particular response body and headers then we can do this as:
+[source,java]
+response(httpResponse(203,xml("<foo>baz</foo>"),headers(header("foo","baz"))))
+
+Though this is functionally no different to:
+[source,java]
+response(httpResponse(203),xml("<foo>baz</foo>"),headers(header("foo","baz")))
+
+=== httpErrorResponse
+If we want to correctly validate that an HTTP error was returned by a server (HTTP Status 5xx) then we must use the httpErrorResponse; the only difference from an httpResponse is that it does additional checks using the internal Apache Camel error handling engine. For example to validate that the server responded with a 503 and a particular body then we can use:
+[source,java]
+expectation(httpErrorResponse(500,
+    json("{ \"message\":\"database failure\" }")))
+
+By default the error response status code will be 500.
+
+=== Exception
+We are able to return an Exception back to the client (processor), or validate that one was thrown by the server (predicate). By default if we specify no constructor parameters then a standard Java Exception is used:
+[source,java]
+response(exception())
+...
+expectation(exception())
+
+And if we want to use a particular type of exception then we simply as it as a parameter:
+[source,java]
+response(exception(new IOException()))
+
+Noting that in this case the predicate matches only when the received exception is an instance or subclass of the one provided.
 
 === soapFault
 This test resource is a little more complex than the ones above because it has several possible parameters:
@@ -47,7 +73,7 @@ This test resource is a little more complex than the ones above because it has s
 * _Message_ - This is a required field for specifying the SOAP Fault message
 * _xmlDetail_ - This is an optional element that lets you specify the SOAP fault detail message
 
-For example, +soapFault(SOAPFAULT_SERVER,"some message")+ would generate the following SOAP Fault:
+For example, +soapFault(soapFaultServer(),"some message")+ would generate the following SOAP Fault:
 [source,xml]
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
     <soapenv:Body>
@@ -58,7 +84,7 @@ For example, +soapFault(SOAPFAULT_SERVER,"some message")+ would generate the fol
     </soapenv:Body>
 </soapenv:Envelope>
 
-While +soapFault(SOAPFAULT_CLIENT,"some message",xml("<moreDetail>big message</moreDetail>"))+ would generate the following SOAP Fault:
+While +soapFault(soapFaultClient(),"some message",xml("<moreDetail>big message</moreDetail>"))+ would generate the following SOAP Fault:
 [source,xml] 
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/">
     <soapenv:Body>
@@ -74,10 +100,6 @@ While +soapFault(SOAPFAULT_CLIENT,"some message",xml("<moreDetail>big message</m
 
 You can also easily specify your own QName using +qname(...)+, e.g. +soapFault(qname("http://business.com,"bizerror"),"some message")+.
 
-Special care must be taken when using a SOAP Fault as a response in an expectation, as using it as a standard +response(soapFault(...))+ will cause the SOAP Fault to be returned an HTTP 200, which is probably not what is expected. In this case use +soapFaultExpectation(...).responseBody(soapFault(...))+ as this will correctly return the SOAP Fault as an HTTP 500.
-
-This SOAP Fault Test Resource can be used as an +expectedResponse+ (predicate) where the faultCode, message and XML Detail are compared against the received fault. Furthermore you should specify that an exception is expected back by including +expectsException()+ in the specification definition.
-
 === groovy
 Using http://groovy.codehaus.org/Groovy+Templates[Groovy Templates] is a great way to quickly generate a variety of test resources at runtime. The easiest way to get started is to specify a Groovy template as a string, and a list of variables you want to substitute in:
 [source]
@@ -87,7 +109,7 @@ will generate an XML resource +<foo>1</foo>+ at runtime that can be used as a me
 [source]
 text(groovy("<% import static org.apache.commons.lang3.text.WordUtils.capitalize %>${capitalize(foo)} ${capitalize(baz)}",groovy.text.SimpleTemplateEngine.class,var("foo","a"),var("baz","b"))) 
 
-will evaluate to the text string +A B+. 
+will evaluate to the text string +A B+.
 
 The use of +groovy+ is especially useful in the case where we have an external template file that we want to use over a number of tests but with slightly different variables in each. For example, let us assume we have an external file on our classpath +input.template+ that has the contents: 
 [source]
@@ -116,5 +138,14 @@ xml(groovy(classpath("input.template"),csv(text(classpath("inputs.csv")))))
 
 Then we will get 3 XML Test Resources: +<msg><a>1</a><b>2</b><c>3</c></msg>+, +<msg><a>3</a><b>2</b><c>1</c></msg>+, and +<msg><a>x</a><b>y</b><c>z</c></msg>+. We have found this approach useful for quickly generating a wide variety of test cases for loading testing purposes.
 
-=== times
-There are often cases where you want to use the same resource multiple times, perhaps to send multiple requests within the same test, or when you expect the same message multiple times. The +times+ operation lets you specify the number of times an input should be used, e.g. +requestBody(times(5,xml("<foo/>")))+ will create 5 request bodies for the XML message +<foo/>+
+== Referencing External Resources
+There are a number of convenience methods available in the DSL that allow you to feed external data into test resources for use as predicates or processors.
+
+=== classpath
++classpath(String path)+ returns a URI reference to a file on the program's classpath. This URI can then be used by a +StaticTestResource+ (e.g. +xml+, +text+, +json+). If you are using the standard Maven structure then you would typically place files under +/src/test/resources+, e.g. +/src/test/resources/foo.xml+ and refer to it as +classpath("/foo.xml")+. A complete example would be +xml(classpath("/foo.xml"))+ which would return an XML Test Resource capable of acting as either a body (implicit) processor or predicate.
+ 
+=== file
++file(String path)+ returns a Java File reference -- this is usually relative to where the program is running. As with +classpath+ this can then be used as part of a +StaticTestResource+. An example is +xml(file("c:/foo.xml"))+ which would return an XML Test Resource containing the contents of +C:/foo.xml+ for use as a body (implicit) processor or predicate.
+
+=== dir
++dir(String antPattern)+ allows you to specify http://docs.spring.io/spring-framework/docs/2.5.x/api/org/springframework/core/io/support/PathMatchingResourcePatternResolver.html[Spring/Ant-style] patterns to retrieve a collection of external resources. This is especially useful if you have a series of input files in a directory that you want to send one-by-one as a single test case. For example +xml(dir("inputs/*.xml"))+ will create an XML Test Resource for each file in the classpath-relative directory +/inputs+ -- useable either as a predicate or a processor.

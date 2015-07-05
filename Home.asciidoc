@@ -2,59 +2,59 @@
 
 === Mock Orchestrated Testing of SOA Artifacts
 
-+morc+ is a fluent API http://en.wikipedia.org/wiki/Domain-specific_language[Domain Specific Language (DSL)] in Java  based on http://camel.apache.org/[Apache Camel] that allows a user to quickly and reliably black-box test integration artefacts that are only available via remote communications protocols such as HTTP, SOAP, or JMS. A typical http://en.wikipedia.org/wiki/Test_case[test case] is usually a sequence of steps carried out in order to validate a set of requirements for a software component. In +morc+ terminology each test is known as a specification, which is made up of a number of parts each made up of a number of expectations; each part can provide a number of resources (steps/inputs) in order to induce the component to behave according to the expectations. Because +morc+ was developed to test remotely deployed services (such as a SOAP service), the simplest specification is defined as a http://en.wikipedia.org/wiki/Messaging_pattern[message pattern], either asynchronous fire-and-forget, or synchronous request-response, a http://camel.apache.org/uris.html[Camel URI] that represents a way of communicating with the target service we wish to test, and a description describing what the specification expects to validate. The most trivial specification we can create using the Java DSL would be something like:
++morc+ is a fluent API http://en.wikipedia.org/wiki/Domain-specific_language[Domain Specific Language (DSL)] in Java  based on http://camel.apache.org/[Apache Camel] that allows a user to quickly and reliably black-box test integration artefacts that are only available via remote communications protocols such as HTTP, SOAP, or JMS. A typical http://en.wikipedia.org/wiki/Test_case[test case] is usually a sequence of steps carried out in order to validate a set of requirements for a software component. In +morc+ terminology each test is known as a specification, which is made up of a number of parts each made up of a number of mocks/expectations; each part can provide a number of resources (steps/inputs) in order to induce the component to behave according to the expectations. Because +morc+ was developed to test remotely deployed services (such as a SOAP service), the simplest specification is defined as a http://en.wikipedia.org/wiki/Messaging_pattern[message pattern], either asynchronous fire-and-forget, or synchronous request-response, a http://camel.apache.org/uris.html[Camel URI] that represents a way of communicating with the target service we wish to test, and a description describing what the specification expects to validate. The most trivial specification we can create using the Java DSL would be something like:
 [source,java]
 asyncTest("Simple Fire and Forget","jms:queue1")
-	.inputMessage(text("test"));
+	.input(text("test"));
 
 :language: java
-This is an asynchronous specification (+asyncTest+) that would send a single text message +test+ to a JMS destination queue (+jms:queue1+). Such a specification isn't very useful as a test because it provides no expectations. The boiler plate code has been excluded but this will run as a JUnit test with the description +Simple Fire and Forget+ and pass successfully accordingly. If we assume that the software component `unit' we wish to test is a subscriber to the queue that transforms the message by capitalising the message and sending it to another JMS queue +queue2+ then we can use the DSL to specify the expectation as:
+This is an asynchronous specification (+asyncTest+) that would send a single text message +test+ to a JMS destination queue (+jms:queue1+). Such a specification isn't very useful as a test because it provides no expectations. The boiler plate code has been excluded but this will run as a JUnit test with the description +Simple Fire and Forget+ and pass successfully accordingly. If we assume that the software component `unit' we wish to test is a subscriber to the queue that transforms the message by capitalising the message and sending it to another JMS queue +queue2+ then we can use the DSL to specify the mock as:
 [source,java]
 asyncTest("Simple Fire and Forget","jms:queue1")
-	.inputMessage(text("test"))
-	.addExpectation(asyncExpectation("jms:queue2")
-		.expectedBody(text("TEXT")));
+	.input(text("test"))
+	.addMock(addMock("jms:queue2")
+		.expectation(text("TEXT")));
 
 This is now a complete specification that will ensure the asynchronous subscriber behaves as expected by subscribing to +queue2+ and validating the resulting message (more on this later).
 
 Synchronous specifications (request/response) allow response expectations to be defined as part of the specification declaration. For example, if we have a HTTP service that returns the POST body in capitalised form then we can test this works as expected with the following test:
 [source,java]
 syncTest("Capitalisation Test","http://localhost:8080/upper")
-	.requestBody(text("test"))
-	.expectedResponseBody(text("TEST"));
+	.request(text("test"))
+	.expectation(text("TEST"));
 
 The URIs used in a test are effectively Camel URIs, and therefore depend on http://camel.apache.org/components.html[Camel Components]. Once you find the component you're interested in, add the dependency to the classpath, and you can now use the URI as part of your tests. Refer to the example discussed below to get an idea of obtaining these component dependencies with Maven, and also how to configure more advanced properties with Spring.
 
 We note that the +text+ function is used as both an input resource and an expectation -- this shapes how a message is sent, and also how it is validated. The +text+ function validates a message according to the Java http://docs.oracle.com/javase/7/docs/api/java/lang/String.html#equals(java.lang.Object)[+equals+] method, and accordingly dictates the success of the test. We also have support for comparing that an XML document returned by a service under test is semantically valid (with support of XMLUnit):
 [source,java]
 ...
-.expectedResponseBody(xml("<foo>baz</foo>"))
+.expectation(xml("<foo>baz</foo>"))
 ...
 
 and similarly with JSON support from the Jackson library:
 [source,java]
 ...
-.expectedResponseBody(json("{ \"foo\":\"baz\""))
+.expectation(json("{ \"foo\":\"baz\""))
 ...
 
 The advantage of such approach is that variations in the presentation (whitespace) of responses doesn't affect the success of a test. Expectations are evaluated according to http://camel.apache.org/predicate.html[Camel Predicates], and further details are described on the link:Predicates[Predicates] child page.
 
-As shown above we also provide inputs using +inputMessage+ and +requestBody+ based on text: each input is effectively a http://camel.apache.org/processor.html[Camel Processor] that modifies the message exchange in some way.
+As shown above we also provide inputs using +input+ and +request+ based on text: each input is effectively a http://camel.apache.org/processor.html[Camel Processor] that modifies the message exchange in some way.
 [source,java]
 ...
-.requestBody(xml("<foo>baz</foo>"))
+.request(xml("<foo>baz</foo>"))
 ...
 
 Will assign an XML document: +<foo>baz</foo>+ to the body of the message to be sent to the target system. Further details on the available types of processors can be found on the link:Processors[Processors] child page. Setting headers is also part of the DSL, both as an expectation and an input as:
 [source,java]
 ...
-.requestHeaders(headers(header("a","1"),header("b","2")))
+.request(xml("<foo>baz</foo>"),headers(header("a","1"),header("b","2")))
 ...
 
 and this will add two headers: +a+ and +b+ to the outgoing request, similarly
 [source,java]
 ...
-.expectedHeaders(headers(header("a","1"),header("b","2")))
+.expectation(headers(header("a","1"),header("b","2")))
 ...
 
 will validate that two headers received to an expectation endpoint with the appropriate values.
@@ -62,25 +62,25 @@ will validate that two headers received to an expectation endpoint with the appr
 Since using text strings as an input can become cumbersome it is possible to externalise resources as files, and can be referenced off the test classpath using the +classpath+ function to be evaluated to the appropriate resource type:
 [source,java]
 ...
-.requestBody(xml(classpath("/data/input1.xml")))
+.request(xml(classpath("/data/input1.xml")))
 ...
 
 and this will retrieve the XML file +/data/input1.xml+ from the class path and be passed into a request as an XML message. Further details on resources can be found on the link:Resources[Resources] child page.
 
-In +morc+ terminology an expectation is effectively a http://en.wikipedia.org/wiki/Mock_object[mock] endpoint -- we create an object that listens to a particular endpoint (using the Camel URI) to provide set of responses (if necessary) and validates any incoming requests/messages match the expectations. As with a test specification, mocks are made up of a number of processors for generating a response, and predicates for ensuring the incoming message/request is valid. An earlier example illustrated an asynchronous expectation subscribing to a JMS destination to ensure the incoming message is valid, we can do a similar synchronous expectation that expects to receive exactly one HTTP request with the body +foo+ and will return the body +baz+:
+In +morc+ terminology a mock is effectively a http://en.wikipedia.org/wiki/Mock_object[mock] endpoint -- we create an object that listens to a particular endpoint (using the Camel URI) to provide set of responses (if necessary) and validates any incoming requests/messages match the expectations. As with a test specification, mocks are made up of a number of processors for generating a response, and predicates for ensuring the incoming message/request is valid. An earlier example illustrated an asynchronous mock subscribing to a JMS destination to ensure the incoming message is valid, we can do a similar synchronous mock that expects to receive exactly one HTTP request with the body +foo+ and will return the body +baz+:
 [source,java]
 ...
-.addExpectation(syncExpectation("http://localhost:8080/foo")
-	.expectedBody(text("foo"))
-	.responseBody(text("baz")))
+.addMock(syncMock("http://localhost:8080/foo")
+	.expectation(text("foo"))
+	.response(text("baz")))
 ...
 
-Alternatively a http://en.wikipedia.org/wiki/Method_stub[stub] provides a set of responses to an endpoint in order to induce a particular behaviour without concern for the messages it receives. Martin Fowler's http://martinfowler.com/articles/mocksArentStubs.html[`Mocks Aren't Stubs'] provides insight into the difference and is well worth a read. +morc+ treats stubs as _lenient_ mocks, that is, a mock without any expectations. An expectation can be set as a mock by adding a +lenient()+ call to the expectation definition:
+Alternatively a http://en.wikipedia.org/wiki/Method_stub[stub] provides a set of responses to an endpoint in order to induce a particular behaviour without concern for the messages it receives. Martin Fowler's http://martinfowler.com/articles/mocksArentStubs.html[`Mocks Aren't Stubs'] provides insight into the difference and is well worth a read. +morc+ treats stubs as _lenient_ mocks, that is, a mock without any expectations. A mock can be set as a stub by adding a +lenient()+ call to the definition:
 [source,java]
 ...
-.addExpectation(syncExpectation("http://localhost:8080/foo")
+.addMock(syncMock("http://localhost:8080/foo")
 	.lenient()
-	.responseBody(text("foo")))
+	.response(text("foo")))
 ...
 
 This will return the body +foo+ to any HTTP request to the endpoint +http://localhost:8080/foo+ for the duration of the test, independent of the number of calls. It is also possible to use the +lenient+ option to selectively expect certain values received by an endpoint, and ignore the others. Please refer to the link:Expectations-and-Mocks[Expectations and Mocks] child page for further details. 
@@ -91,17 +91,17 @@ This will return the body +foo+ to any HTTP request to the endpoint +http://loca
 
 In Java specifying +morc+ test specifications is as simple as extending the class +MorcTestBuilder+ and implementing the +configure()+ method. The fastest way to get started is with a Groovy script:
 [source,groovy]
-@Grab(group='nz.ac.auckland.morc',module='morc',version='1.8.0')
+@Grab(group='nz.ac.auckland.morc',module='morc',version='3.3.0')
 import nz.ac.auckland.morc.MorcTestBuilder
 import nz.ac.auckland.morc.morc
-morc.run(new MorcTestBuilder() {
+new MorcTestBuilder() {
     public void configure() {
         syncTest("Simple Echo Test", "http://echo.jsontest.com/foo/baz")
-                .expectedResponseBody(json('{ "foo":"baz" }'))
+                .expectation(json('{ "foo":"baz" }'))
         syncTest("Another Simple Echo Test", "http://echo.jsontest.com/baz/foo")
-                .expectedResponseBody(json('{ "baz":"foo" }'))
+                .expectation(json('{ "baz":"foo" }'))
     }
-})
+}.run()
 
 It is highly recommended to use an editor with code completion such as IntelliJ or Eclipse as it will give a good indicator as to what can be used next for an input, and whether your test is valid, for example:
 
