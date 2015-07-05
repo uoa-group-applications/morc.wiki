@@ -10,13 +10,13 @@ As with mocks, a specification is composed of a number processors (requests/mess
 For all intents and purposes there are two types of specifications that will be used: _Synchronous_ (expects a response), and _Asynchronous_ (fire and forget, using mocks to confirm the artifact under testing). Both accept a number of processors and predicates, and see the section on Multiple Messages below on how this can be used.
 
 === syncExpectation
-Defined as +syncExpectation(description,endpointUri)+ this takes processors for sending an exchange to the target artifact endpoint as +request+, and  predicates for validating the response are available through +expectation+.
+Defined as +syncExpectation(description,endpointUri)+ this takes processors for sending an exchange to the target artifact endpoint as +request+, and predicates for validating the response are available through +expectation+.
 
-If the same message needs to be sent multiple times, or is expected multiple times then +requestMultiplier+ and +predicateMultiplier+ can be used respectively, e.g.:
+If the same message needs to be sent multiple times, or is expected multiple times then +requestMultiplier+ and +expectationMultiplier+ can be used respectively, e.g.:
 [source,java]
 requestMultiplier(3,text("a"))
 ...
-expectation(3,text("b"))
+expectationMultiplier(3,text("b"))
 
 which would send the body text `a' three seperate times and expect `b' in response for each of the three calls.
 
