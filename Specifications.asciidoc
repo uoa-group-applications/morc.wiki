@@ -74,7 +74,7 @@ By default no exceptions are expected back from a target endpoint. By using +exp
 syncMock(...)
     .expectsException()
 
-with further examples on the Predicates page. This usually only makes sense in a synchronous expectation, and if you wish to receive multiple messages with only some exceptional then appropriate use of the exception() test resource will be easier.
+with further examples on the Predicates page. This usually only makes sense in a synchronous expectation.
 
 == Send Interval
 Using +sendInterval(time)+ allows you to specify the time in milliseconds between sending messages to the target endpoint _for this part of the specification_; if you specify more than one part for the same endpoint then you will have to specify the +sendInterval+ for each part as desired. The default is 1000ms/1s.
