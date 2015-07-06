@@ -69,7 +69,7 @@ Noting that in this case the predicate matches only when the received exception 
 === soapFault
 This test resource is a little more complex than the ones above because it has several possible parameters:
 
-* _Fault Code_ - This is a required field for specifying a SOAP Fault Code QName, and the standard SERVER and CLIENT QNames are included in the DSL by default and referenced by +SOAPFAULT_SERVER+ and +SOAPFAULT_CLIENT+ respectively
+* _Fault Code_ - This is a required field for specifying a SOAP Fault Code QName, and the standard SERVER and CLIENT QNames are included in the DSL by default and referenced by +soapFaultServer()+ and +soapFaultClient()+ respectively
 * _Message_ - This is a required field for specifying the SOAP Fault message
 * _xmlDetail_ - This is an optional element that lets you specify the SOAP fault detail message
 
