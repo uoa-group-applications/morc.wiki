@@ -9,8 +9,8 @@ As with mocks, a specification is composed of a number processors (requests/mess
 == Types
 For all intents and purposes there are two types of specifications that will be used: _Synchronous_ (expects a response), and _Asynchronous_ (fire and forget, using mocks to confirm the artifact under testing). Both accept a number of processors and predicates, and see the section on Multiple Messages below on how this can be used.
 
-=== syncExpectation
-Defined as +syncExpectation(description,endpointUri)+ this takes processors for sending an exchange to the target artifact endpoint as +request+, and predicates for validating the response are available through +expectation+.
+=== syncTest
+Defined as +syncTest(description,endpointUri)+ this takes processors for sending an exchange to the target artifact endpoint as +request+, and predicates for validating the response are available through +expectation+.
 
 If the same message needs to be sent multiple times, or is expected multiple times then +requestMultiplier+ and +expectationMultiplier+ can be used respectively, e.g.:
 [source,java]
@@ -20,8 +20,8 @@ expectationMultiplier(3,text("b"))
 
 which would send the body text `a' three seperate times and expect `b' in response for each of the three calls.
 
-=== asyncExpectation
-Defined as +asyncExpectation(description,endpointUri)+ this takes processors for sending an exchange to the target artifact endpoint as +input+, and while it is possible to specify predicates for the response from the async endpoint it often doesn't make much sense.
+=== asyncTest
+Defined as +asyncTest(description,endpointUri)+ this takes processors for sending an exchange to the target artifact endpoint as +input+, and while it is possible to specify predicates for the response from the async endpoint it often doesn't make much sense.
 
 The +inputMultiplier+ operation acts in a similar manner to +requestMultiplier+ described above.
 
@@ -74,7 +74,7 @@ By default no exceptions are expected back from a target endpoint. By using +exp
 syncMock(...)
     .expectsException()
 
-with further examples on the Predicates page. This usually only makes sense in a synchronous expectation, and if you wish to receive multiple messages with only some exceptional then splitting the test into multiple parts is easiest.
+with further examples on the Predicates page. This usually only makes sense in a synchronous expectation, and if you wish to receive multiple messages with only some exceptional then appropriate use of the exception() test resource will be easier.
 
 == Send Interval
 Using +sendInterval(time)+ allows you to specify the time in milliseconds between sending messages to the target endpoint _for this part of the specification_; if you specify more than one part for the same endpoint then you will have to specify the +sendInterval+ for each part as desired. The default is 1000ms/1s.
